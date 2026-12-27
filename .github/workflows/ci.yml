@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run evaluator unit tests
+        run: pytest -q
+      - name: Validate dataset integrity
+        run: python3 eval_ocr.py --ground-truth dataset/ground_truth.jsonl --validate-only
+      - name: Smoke-test evaluation against oracle sanity predictions
+        run: python3 eval_ocr.py --ground-truth dataset/ground_truth.jsonl --predictions dataset/ground_truth.jsonl

@@ -1,0 +1,98 @@
+{
+  "benchmark_name": "manga-ocr-bench",
+  "repository": "https://github.com/MangaTranslate/manga-ocr-bench",
+  "license": "MIT",
+  "curator": "Ficory LLC / MangaTranslate (https://www.mangatranslate.com)",
+  "sample_count": 6,
+  "total_regions": 40,
+  "total_sfx_regions": 9,
+  "difficulty_tags_covered": [
+    "borderless_sfx",
+    "brush_calligraphy",
+    "full_color_manhwa",
+    "handwritten_margin",
+    "screentone_overlap",
+    "vertical_jp"
+  ],
+  "zero_copyright_zero_pii_attestation": "All 6 plates are original copyright-free test artwork owned and curated by Ficory LLC (MangaTranslate), distributed under the MIT License as EXIF-stripped RGB PNGs with zero real-person likenesses, zero watermarks, and zero PII.",
+  "samples": [
+    {
+      "sample_id": "bench_01_shadow_temple_sfx",
+      "image_path": "images/bench_01_shadow_temple_sfx.png",
+      "image_sha256": "ecc5190d9c06296b32115775111523e7cb7ec8938bcc5a0469865e02f9616623",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    },
+    {
+      "sample_id": "bench_02_magic_tower_manhwa",
+      "image_path": "images/bench_02_magic_tower_manhwa.png",
+      "image_sha256": "a39bbc1323a6799ad77a0b89821c05ce105e89678e9a8f21298f19432c537c4b",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    },
+    {
+      "sample_id": "bench_03_protocol_zero_dense_jp",
+      "image_path": "images/bench_03_protocol_zero_dense_jp.png",
+      "image_sha256": "4e55d2900f53b6e23ec975af10b8d7cfec4c36515447ce236936b0b91b62bb34",
+      "dimensions": [
+        1600,
+        1200
+      ],
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    },
+    {
+      "sample_id": "bench_04_forgotten_gate_borderless",
+      "image_path": "images/bench_04_forgotten_gate_borderless.png",
+      "image_sha256": "9c25a7151e4cee56bd23439ac089e466becbcc65be3cbc451bfc9f66a31e49f7",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    },
+    {
+      "sample_id": "bench_05_rooftop_bento_handwritten",
+      "image_path": "images/bench_05_rooftop_bento_handwritten.png",
+      "image_sha256": "facdaea315fca7add1e77c119ba2c114f39325684c99cdbedcd822c678eef74b",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    },
+    {
+      "sample_id": "bench_06_moon_shadow_brush",
+      "image_path": "images/bench_06_moon_shadow_brush.png",
+      "image_sha256": "d49b06338d89e599e60696f9507ab10d71e30c2d93414d2620bf90daa64ca12f",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    }
+  ]
+}

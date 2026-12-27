@@ -1,0 +1,201 @@
+"""Unit and CLI regression tests for Manga-OCR-Bench (`eval_ocr.py`)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+import eval_ocr as eo
+
+
+def test_levenshtein_and_cer_cjk_exact_and_edits() -> None:
+    assert eo.levenshtein_distance("縦書き漫画", "縦書き漫画") == 0
+    assert eo.compute_cer("縦書き漫画", "縦書き漫画") == (0, 5, 0.0)
+    # 1 substitution + 1 insertion -> distance 2 over ref_len 4 -> CER 0.5
+    dist, rlen, cer = eo.compute_cer("ドゴォン", "ドコォーン")
+    assert dist == 2
+    assert rlen == 4
+    assert cer == pytest.approx(0.5)
+    # Korean Hangul
+    dist_ko, rlen_ko, cer_ko = eo.compute_cer("웹툰 번역 테스트", "웹툰번역테스트")
+    assert dist_ko == 2
+    assert rlen_ko == 9
+    assert cer_ko == pytest.approx(2 / 9)
+
+
+def test_normalize_text_unicode_and_whitespace() -> None:
+    # Full-width ASCII -> half-width under NFKC, whitespace stripped by default
+    assert eo.normalize_text("ＡＢＣ　１２３\n テスト ") == "ABC123テスト"
+    assert eo.normalize_text("テスト！", strip_punctuation=True) == "テスト"
+    assert eo.normalize_text("テスト！", strip_punctuation=False) == "テスト!"
+
+
+def test_reading_order_perfect_reversed_and_insufficient_matches() -> None:
+    gt = eo.GroundTruthSample(
+        sample_id="jp_01",
+        image="images/jp_01.png",
+        image_sha256=None,
+        language="ja",
+        reading_direction="rtl",
+        difficulty_tags=("vertical_jp", "screentone_overlap"),
+        blocks=(
+            eo.TextBlock(text="一番目のセリフ", order=0, role="dialogue"),
+            eo.TextBlock(text="二番目のセリフ", order=1, role="dialogue"),
+            eo.TextBlock(text="ドゴォン", order=2, role="borderless_sfx", outside_bubble=True),
+        ),
+    )
+
+    # Perfect prediction
+    pred_ok = eo.PredictionSample(
+        sample_id="jp_01",
+        blocks=(
+            eo.TextBlock(text="一番目のセリフ", order=0, role="dialogue"),
+            eo.TextBlock(text="二番目のセリフ", order=1, role="dialogue"),
+            eo.TextBlock(text="ドゴォン", order=2, role="borderless_sfx", outside_bubble=True),
+        ),
+    )
+    rep_ok = eo.evaluate([gt], {"jp_01": pred_ok})
+    assert rep_ok.micro_cer == 0.0
+    assert rep_ok.macro_cer == 0.0
+    assert rep_ok.reading_order_pairwise_accuracy_micro == 1.0
+    assert rep_ok.reading_order_kendall_tau_macro == 1.0
+    assert rep_ok.sfx_recall == 1.0
+    assert rep_ok.sfx_precision == 1.0
+    assert rep_ok.sfx_micro_cer == 0.0
+
+    # Completely reversed reading order + missed SFX
+    pred_rev = eo.PredictionSample(
+        sample_id="jp_01",
+        blocks=(
+            eo.TextBlock(text="二番目のセリフ", order=0, role="dialogue"),
+            eo.TextBlock(text="一番目のセリフ", order=1, role="dialogue"),
+        ),
+    )
+    rep_rev = eo.evaluate([gt], {"jp_01": pred_rev})
+    assert rep_rev.reading_order_pairwise_accuracy_micro == 0.0
+    assert rep_rev.reading_order_kendall_tau_macro == -1.0
+    assert rep_rev.sfx_recall == 0.0
+    assert rep_rev.sfx_precision is None  # no pred SFX annotated -> null-honesty
+    assert rep_rev.sfx_micro_cer is None
+
+    # Empty prediction -> reading order is None (never faked as 0.0 or 1.0)
+    rep_empty = eo.evaluate([gt], {})
+    assert rep_empty.missing_predictions == ["jp_01"]
+    assert rep_empty.micro_cer == 1.0
+    assert rep_empty.reading_order_evaluated_samples == 0
+    assert rep_empty.reading_order_kendall_tau_macro is None
+    assert rep_empty.sfx_recall == 0.0
+
+
+def test_cli_validate_and_evaluate_roundtrip(tmp_path: Path) -> None:
+    img_dir = tmp_path / "dataset" / "images"
+    img_dir.mkdir(parents=True)
+    (img_dir / "s1.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    (img_dir / "s2.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+
+    gt_path = tmp_path / "dataset" / "ground_truth.jsonl"
+    gt_rows = [
+        {
+            "sample_id": "s1",
+            "image_path": "images/s1.png",
+            "language": "ja",
+            "reading_direction": "rtl",
+            "difficulty_tags": ["vertical_jp", "borderless_sfx"],
+            "blocks": [
+                {"reading_order": 0, "role": "dialogue", "text": "逃げろ！"},
+                {"reading_order": 1, "role": "sfx", "outside_bubble": True, "text": "ゴゴゴ"},
+            ],
+        },
+        {
+            "sample_id": "s2",
+            "image_path": "images/s2.png",
+            "language": "ko",
+            "reading_direction": "ltr",
+            "difficulty_tags": ["full_color_manhwa"],
+            "blocks": [
+                {"reading_order": 0, "role": "dialogue", "text": "지금이야!"},
+                {"reading_order": 1, "role": "dialogue", "text": "가자!"},
+            ],
+        },
+    ]
+    gt_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in gt_rows) + "\n", encoding="utf-8")
+
+    pred_path = tmp_path / "preds.jsonl"
+    pred_rows = [
+        {
+            "sample_id": "s1",
+            "blocks": [
+                {"reading_order": 0, "role": "dialogue", "text": "逃げろ！"},
+                {"reading_order": 1, "role": "sfx", "text": "ゴゴ"},
+            ],
+        },
+        {
+            "sample_id": "s2",
+            "blocks": [
+                {"reading_order": 0, "role": "dialogue", "text": "지금이야!"},
+                {"reading_order": 1, "role": "dialogue", "text": "가자!"},
+            ],
+        },
+    ]
+    pred_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in pred_rows) + "\n", encoding="utf-8")
+
+    # 1. --validate-only passes
+    assert eo.main(["--ground-truth", str(gt_path), "--validate-only"]) == 0
+
+    # 2. Full evaluation writes JSON & Markdown reports
+    out_json = tmp_path / "out" / "report.json"
+    out_md = tmp_path / "out" / "report.md"
+    rc = eo.main(
+        [
+            "--ground-truth",
+            str(gt_path),
+            "--predictions",
+            str(pred_path),
+            "--report-json",
+            str(out_json),
+            "--report-md",
+            str(out_md),
+        ]
+    )
+    assert rc == 0
+    rep = json.loads(out_json.read_text(encoding="utf-8"))
+    assert rep["dataset_samples"] == 2
+    assert rep["evaluated_samples"] == 2
+    assert rep["total_edit_distance"] == 1
+    assert rep["sfx_recall"] == 1.0
+    assert rep["by_language"]["ko"]["micro_cer"] == 0.0
+    assert "vertical_jp" in rep["by_difficulty_tag"]
+    assert "# Manga-OCR-Bench Evaluation Report" in out_md.read_text(encoding="utf-8")
+
+
+def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    gt_path = repo_root / "dataset" / "ground_truth.jsonl"
+    demo_path = repo_root / "examples" / "bubble_only_synthetic_demo.jsonl"
+
+    assert eo.validate_dataset(gt_path) == []
+    gt = eo.load_ground_truth(gt_path)
+    assert len(gt) == 6
+    assert sum(len(s.blocks) for s in gt) == 40
+    assert sum(sum(1 for b in s.blocks if b.is_sfx_or_outside) for s in gt) == 9
+
+    # Oracle upper bound
+    oracle_rep = eo.evaluate(gt, eo.load_predictions(gt_path))
+    assert oracle_rep.total_ref_chars == 527
+    assert oracle_rep.micro_cer == 0.0
+    assert oracle_rep.reading_order_pairwise_accuracy_micro == 1.0
+    assert oracle_rep.reading_order_kendall_tau_macro == 1.0
+    assert oracle_rep.sfx_recall == 1.0
+
+    # Synthetic bubble-only ablation (drops all 9 SFX regions -> 47 missing chars / 527)
+    demo_rep = eo.evaluate(gt, eo.load_predictions(demo_path))
+    assert demo_rep.total_edit_distance == 47
+    assert demo_rep.total_ref_chars == 527
+    assert demo_rep.sfx_matched_gt == 0
+    assert demo_rep.sfx_total_gt == 9
+    assert demo_rep.sfx_recall == 0.0
+    assert demo_rep.sfx_precision is None
+    assert demo_rep.sfx_micro_cer is None
+

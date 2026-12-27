@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manga-ocr-bench"
+version = "1.0.0"
+description = "Open, copyright-free evaluation benchmark for manga and manhwa OCR: vertical text, screentone overlap, borderless SFX, reading order, and CER."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "MangaTranslate Engineering (Ficory LLC)", email = "hello@mangatranslate.com" }
+]
+keywords = ["manga-ocr", "ocr", "benchmark", "comic-translation", "japanese-ocr", "manhwa"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+manga-ocr-eval = "eval_ocr:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
