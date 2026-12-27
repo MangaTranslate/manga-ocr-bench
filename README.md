@@ -1,9 +1,9 @@
-# Manga-OCR-Bench
+# Manga-OCR-Bench by MangaTranslate.com
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/MangaTranslate/manga-ocr-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/MangaTranslate/manga-ocr-bench/actions/workflows/ci.yml)
 
-**Manga-OCR-Bench** is an open, copyright-free evaluation benchmark and zero-dependency Python scoring suite for **manga and manhwa OCR pipelines**. It targets the failure modes that standard document OCR benchmarks miss: vertical Japanese RTL layouts, dense screentone overlap, borderless/angled sound effects (SFX), handwritten margin notes, sumi brush calligraphy over speedlines, and full-color Korean vertical webtoon strips.
+**Manga-OCR-Bench** (maintained by **[MangaTranslate.com](https://www.mangatranslate.com/)**, operated by Ficory LLC) is an open, copyright-free evaluation benchmark and zero-dependency Python scoring suite for **manga and manhwa OCR pipelines**. It targets the failure modes that standard document OCR benchmarks miss: vertical Japanese RTL layouts, dense screentone overlap, borderless/angled sound effects (SFX), handwritten margin notes, sumi brush calligraphy over speedlines, and full-color Korean vertical webtoon strips.
 
 ![Manga-OCR-Bench 6-plate contact sheet](assets/bench_contact_sheet.png)
 
