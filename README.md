@@ -2,6 +2,8 @@
 
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Dataset License: CC0-1.0](https://img.shields.io/badge/Dataset%20License-CC0--1.0-green.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25723340.svg)](https://doi.org/10.5281/zenodo.25723340)
+[![Preprint DOI](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25724001-blue.svg)](https://doi.org/10.5281/zenodo.25724001)
 [![CI](https://github.com/MangaTranslate/manga-ocr-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/MangaTranslate/manga-ocr-bench/actions/workflows/ci.yml)
 
 **Manga-OCR-Bench** (maintained by **[MangaTranslate.com](https://www.mangatranslate.com/)**, operated by Ficory LLC) is an open, copyright-free multilingual evaluation benchmark and zero-dependency Python scoring suite for **single-page manga, manhwa, manhua, and comic OCR pipelines**. It focuses on the comic typography failure modes that standard document OCR benchmarks overlook: vertical Japanese RTL layouts, screentone overlap, aged low-res moiré scans, borderless/curved/gradient sound effects (SFX), handwritten margin notes, sumi brush calligraphy, Traditional Chinese wuxia & sci-fi manhua (both vertical RTL and horizontal LTR), full-color Korean webtoon strips, and Western comic italic captions.
@@ -228,16 +230,22 @@ manga-ocr-bench/
 
 ## Citation
 
-If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipeline benchmarks, please cite (aligned with [`CITATION.cff`](CITATION.cff)):
+If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipeline benchmarks, please cite it using its permanent Zenodo DOI (aligned with [`CITATION.cff`](CITATION.cff)):
+
+- **Dataset DOI (v3.3.0)**: [`10.5281/zenodo.25723340`](https://doi.org/10.5281/zenodo.25723340) (Concept DOI — all versions: [`10.5281/zenodo.25723339`](https://doi.org/10.5281/zenodo.25723339))
+- **Companion Preprint (*ComicTrans-Open* v1.0.0)**: [`10.5281/zenodo.25724001`](https://doi.org/10.5281/zenodo.25724001) (Concept DOI: [`10.5281/zenodo.25724000`](https://doi.org/10.5281/zenodo.25724000))
+- **Companion Evaluation Toolkit (`comic-loc-eval` v0.1.0)**: [`10.5281/zenodo.25723376`](https://doi.org/10.5281/zenodo.25723376) (Concept DOI: [`10.5281/zenodo.25723375`](https://doi.org/10.5281/zenodo.25723375))
+- **Lead Author**: Ethan Lin ([ORCID `0009-0006-2028-2289`](https://orcid.org/0009-0006-2028-2289)), Ficory LLC (MangaTranslate.com Engineering)
 
 ```bibtex
-@dataset{mangatranslate_manga_ocr_bench_2026,
+@dataset{lin_manga_ocr_bench_2026,
   title     = {Manga OCR Bench: Multilingual Single-Page Manga, Manhwa, Manhua & Borderless SFX Evaluation Benchmark},
-  author    = {{MangaTranslate.com Engineering (Ficory LLC)}},
+  author    = {Lin, Ethan and {MangaTranslate.com Engineering (Ficory LLC)}},
   year      = {2026},
   version   = {3.3.0},
-  url       = {https://github.com/MangaTranslate/manga-ocr-bench},
-  license   = {CC0-1.0 (dataset) / MIT (code)}
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25723340},
+  url       = {https://doi.org/10.5281/zenodo.25723340}
 }
 ```
 
@@ -245,6 +253,7 @@ If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipe
 
 Maintained by **MangaTranslate ([mangatranslate.com](https://www.mangatranslate.com/))**, operated by **Ficory LLC**.
 
+- **Evaluation Toolkit (MIT)**: [`MangaTranslate/comic-loc-eval`](https://github.com/MangaTranslate/comic-loc-eval) · [Zenodo `10.5281/zenodo.25723376`](https://doi.org/10.5281/zenodo.25723376)
 - **MCP Server & REST API v3 Starter Kit (MIT)**: [`MangaTranslate/mangatranslate-mcp`](https://github.com/MangaTranslate/mangatranslate-mcp)
-- **Hugging Face Dataset**: [`MangaTranslate/manga-ocr-bench`](https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench) ([`HF_DATASET_CARD.md`](HF_DATASET_CARD.md))
+- **Hugging Face Dataset & Explorer**: [`MangaTranslate/manga-ocr-bench`](https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench) ([`HF_DATASET_CARD.md`](HF_DATASET_CARD.md)) · [Static Explorer Space](https://huggingface.co/spaces/MangaTranslate/manga-ocr-bench-explorer)
 - **Licensing**: Code & scripts under [MIT License](LICENSE); dataset images & annotations (`dataset/`) under [CC0-1.0 Public Domain](https://creativecommons.org/publicdomain/zero/1.0/).

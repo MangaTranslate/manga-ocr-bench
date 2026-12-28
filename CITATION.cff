@@ -3,11 +3,18 @@ title: "Manga OCR Bench: Multilingual Single-Page Manga, Manhwa, Manhua & Border
 message: "If you use Manga-OCR-Bench in research, evaluation reports, or OCR pipeline benchmarks, please cite it using the metadata below."
 type: dataset
 authors:
+  - family-names: "Lin"
+    given-names: "Ethan"
+    orcid: "https://orcid.org/0009-0006-2028-2289"
+    affiliation: "Ficory LLC (MangaTranslate.com Engineering)"
+    email: "hello@mangatranslate.com"
+    website: "https://www.mangatranslate.com/"
   - name: "MangaTranslate.com Engineering (Ficory LLC)"
     email: "hello@mangatranslate.com"
     website: "https://www.mangatranslate.com/"
 version: "3.3.0"
 date-released: "2026-12-28"
+doi: "10.5281/zenodo.25723340"
 license:
   - CC0-1.0
   - MIT
@@ -38,6 +45,18 @@ keywords:
   - cer
   - nfkc
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25723340"
+    description: "Zenodo Version DOI for Manga-OCR-Bench v3.3.0"
+  - type: doi
+    value: "10.5281/zenodo.25723339"
+    description: "Zenodo Concept DOI (resolves to all versions of Manga-OCR-Bench)"
+  - type: doi
+    value: "10.5281/zenodo.25724001"
+    description: "Companion Preprint: ComicTrans-Open v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25723376"
+    description: "Companion Evaluation Toolkit: comic-loc-eval v0.1.0"
   - type: url
     value: "https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench"
     description: "Hugging Face Datasets mirror of Manga-OCR-Bench"
