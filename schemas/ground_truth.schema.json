@@ -24,7 +24,7 @@
     "image_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "width": { "type": "integer", "minimum": 1 },
     "height": { "type": "integer", "minimum": 1 },
-    "language": { "type": "string", "enum": ["ja", "ko"] },
+    "language": { "type": "string", "enum": ["ja", "ko", "zh-TW", "en"] },
     "reading_direction": { "type": "string", "enum": ["rtl_vertical", "ltr_top_to_bottom", "rtl", "ltr"] },
     "page_layout": { "type": "string" },
     "difficulty_tier": { "type": "string" },
@@ -39,7 +39,15 @@
           "borderless_sfx",
           "handwritten_margin",
           "brush_calligraphy",
-          "full_color_manhwa"
+          "full_color_manhwa",
+          "furigana_ruby",
+          "overlapping_bubbles",
+          "cross_gutter_bleed",
+          "gradient_translucent_sfx",
+          "traditional_zh_vertical",
+          "lowres_noisy_scan",
+          "western_comic_italic",
+          "curved_sfx"
         ]
       }
     },

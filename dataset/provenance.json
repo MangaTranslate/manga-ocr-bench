@@ -1,20 +1,35 @@
 {
   "benchmark_name": "manga-ocr-bench",
+  "version": "2.0.0",
   "repository": "https://github.com/MangaTranslate/manga-ocr-bench",
   "license": "MIT",
-  "curator": "Ficory LLC / MangaTranslate (https://www.mangatranslate.com)",
-  "sample_count": 6,
-  "total_regions": 40,
-  "total_sfx_regions": 9,
+  "curator": "Ficory LLC / MangaTranslate.com (https://www.mangatranslate.com)",
+  "sample_count": 12,
+  "total_regions": 82,
+  "total_sfx_regions": 18,
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "zh-TW"
+  ],
   "difficulty_tags_covered": [
     "borderless_sfx",
     "brush_calligraphy",
+    "cross_gutter_bleed",
+    "curved_sfx",
     "full_color_manhwa",
+    "furigana_ruby",
+    "gradient_translucent_sfx",
     "handwritten_margin",
+    "lowres_noisy_scan",
+    "overlapping_bubbles",
     "screentone_overlap",
-    "vertical_jp"
+    "traditional_zh_vertical",
+    "vertical_jp",
+    "western_comic_italic"
   ],
-  "zero_copyright_zero_pii_attestation": "All 6 plates are original copyright-free test artwork owned and curated by Ficory LLC (MangaTranslate), distributed under the MIT License as EXIF-stripped RGB PNGs with zero real-person likenesses, zero watermarks, and zero PII.",
+  "zero_copyright_zero_pii_attestation": "All 12 plates (6 v1 RGB PNG plates + 6 v2 RGB JPEG plates) are original copyright-free test artwork owned and curated by Ficory LLC (MangaTranslate.com), distributed under the MIT License as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII.",
   "samples": [
     {
       "sample_id": "bench_01_shadow_temple_sfx",
@@ -93,6 +108,90 @@
       "copyright_verified": true,
       "watermark_present": false,
       "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+    },
+    {
+      "sample_id": "hard_07_jp_furigana_ruby_vertical",
+      "image_path": "images/hard_07_jp_furigana_ruby_vertical.jpg",
+      "image_sha256": "9cda41d31d384c21d7b4a8fec400e6d3dae4b05e84683abd4b8c0bdb1cfd9c75",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "hard_08_jp_overlapping_split_bubbles",
+      "image_path": "images/hard_08_jp_overlapping_split_bubbles.jpg",
+      "image_sha256": "5225e49c194a6bd4fd817b3ed80ec62c2122d6bc3888cfd0bc71eb400865a9fe",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "hard_09_kr_webtoon_gradient_sfx",
+      "image_path": "images/hard_09_kr_webtoon_gradient_sfx.jpg",
+      "image_sha256": "be1b6180186f7d37063964521784e10b0294ffde9f4df9bd81eecad5737cdb11",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "language": "ko",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "hard_10_zh_manhua_traditional_vertical",
+      "image_path": "images/hard_10_zh_manhua_traditional_vertical.jpg",
+      "image_sha256": "c315bda93f852077231ef687366831b98317afe655191edfc62f9c9ab3b6b97e",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "zh-TW",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "hard_11_jp_lowres_noisy_screentone",
+      "image_path": "images/hard_11_jp_lowres_noisy_screentone.jpg",
+      "image_sha256": "fa42f1c73bc4ecc27af5ab7e8613e390d2f8261fd3c7fd0908566b5bddec11ce",
+      "dimensions": [
+        720,
+        960
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "hard_12_en_western_comic_curved_sfx",
+      "image_path": "images/hard_12_en_western_comic_curved_sfx.jpg",
+      "image_sha256": "2205be08ffe8657a7f19fc375ca2728f6827eb5113c4c22638f5fabe2159954e",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "en",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
     }
   ]
 }

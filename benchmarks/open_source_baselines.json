@@ -1,0 +1,1882 @@
+{
+  "schema_version": "2.0.0",
+  "benchmark": "Manga-OCR-Bench v2.0 (12 plates, 82 regions, 18 SFX)",
+  "environment": {
+    "run_at_utc": "2026-12-28T04:16:21Z",
+    "python_version": "3.12.3",
+    "os": "Linux x86_64",
+    "device": "CPU (deterministic, gpu=False / force_cpu=True)",
+    "evaluator_version": "1.0.1",
+    "dataset_samples_total": 12,
+    "dataset_samples_ja": 8,
+    "packages": {
+      "rapidocr-onnxruntime": "1.4.4",
+      "onnxruntime": "1.32.0",
+      "easyocr": "1.7.2",
+      "manga-ocr": "0.1.16",
+      "torch": "2.16.0",
+      "transformers": "5.27.1"
+    }
+  },
+  "baselines": [
+    {
+      "engine_id": "rapidocr_onnxruntime",
+      "display_name": "RapidOCR ONNX (PP-OCRv4, v1.4.4)",
+      "scope": "all_12_plates",
+      "languages_covered": [
+        "ja",
+        "ko",
+        "zh-TW",
+        "en"
+      ],
+      "predictions_file": "benchmarks/predictions/rapidocr_onnxruntime.jsonl",
+      "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl",
+      "runtime_seconds_cpu": 18.8,
+      "metrics_all_12": {
+        "evaluated_samples": 12,
+        "dataset_samples": 12,
+        "micro_cer": 0.700781,
+        "macro_cer": 0.726015,
+        "total_edit_distance": 808,
+        "total_ref_chars": 1153,
+        "reading_order_evaluated_samples": 3,
+        "reading_order_pairwise_accuracy_micro": 1.0,
+        "reading_order_kendall_tau_macro": 1.0,
+        "sfx_matched_gt": 4,
+        "sfx_total_gt": 18,
+        "sfx_recall": 0.222222,
+        "by_language": {
+          "en": {
+            "samples": 1,
+            "ref_chars": 206,
+            "edit_distance": 99,
+            "micro_cer": 0.480583,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "ja": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 566,
+            "micro_cer": 0.748677,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "ko": {
+            "samples": 2,
+            "ref_chars": 123,
+            "edit_distance": 119,
+            "micro_cer": 0.96748,
+            "reading_order_kendall_tau_macro": null
+          },
+          "zh-tw": {
+            "samples": 1,
+            "ref_chars": 68,
+            "edit_distance": 24,
+            "micro_cer": 0.352941,
+            "reading_order_kendall_tau_macro": 1.0
+          }
+        },
+        "by_difficulty_tag": {
+          "borderless_sfx": {
+            "samples": 11,
+            "ref_chars": 1067,
+            "edit_distance": 752,
+            "micro_cer": 0.70478,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "brush_calligraphy": {
+            "samples": 2,
+            "ref_chars": 96,
+            "edit_distance": 43,
+            "micro_cer": 0.447917,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "cross_gutter_bleed": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 73,
+            "micro_cer": 0.744898,
+            "reading_order_kendall_tau_macro": null
+          },
+          "curved_sfx": {
+            "samples": 1,
+            "ref_chars": 206,
+            "edit_distance": 99,
+            "micro_cer": 0.480583,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "full_color_manhwa": {
+            "samples": 2,
+            "ref_chars": 123,
+            "edit_distance": 119,
+            "micro_cer": 0.96748,
+            "reading_order_kendall_tau_macro": null
+          },
+          "furigana_ruby": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 56,
+            "micro_cer": 0.651163,
+            "reading_order_kendall_tau_macro": null
+          },
+          "gradient_translucent_sfx": {
+            "samples": 1,
+            "ref_chars": 82,
+            "edit_distance": 79,
+            "micro_cer": 0.963415,
+            "reading_order_kendall_tau_macro": null
+          },
+          "handwritten_margin": {
+            "samples": 1,
+            "ref_chars": 61,
+            "edit_distance": 51,
+            "micro_cer": 0.836066,
+            "reading_order_kendall_tau_macro": null
+          },
+          "lowres_noisy_scan": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 51,
+            "micro_cer": 0.593023,
+            "reading_order_kendall_tau_macro": null
+          },
+          "overlapping_bubbles": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 73,
+            "micro_cer": 0.744898,
+            "reading_order_kendall_tau_macro": null
+          },
+          "screentone_overlap": {
+            "samples": 5,
+            "ref_chars": 569,
+            "edit_distance": 423,
+            "micro_cer": 0.743409,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "traditional_zh_vertical": {
+            "samples": 1,
+            "ref_chars": 68,
+            "edit_distance": 24,
+            "micro_cer": 0.352941,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "vertical_jp": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 566,
+            "micro_cer": 0.748677,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "western_comic_italic": {
+            "samples": 1,
+            "ref_chars": 206,
+            "edit_distance": 99,
+            "micro_cer": 0.480583,
+            "reading_order_kendall_tau_macro": 1.0
+          }
+        },
+        "per_sample": [
+          {
+            "sample_id": "bench_01_shadow_temple_sfx",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 36,
+            "cer": 0.878049,
+            "gt_block_count": 5,
+            "pred_block_count": 6,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 2,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_02_magic_tower_manhwa",
+            "language": "ko",
+            "difficulty_tags": [
+              "full_color_manhwa",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 40,
+            "cer": 0.97561,
+            "gt_block_count": 4,
+            "pred_block_count": 3,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_03_protocol_zero_dense_jp",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 300,
+            "edit_distance": 237,
+            "cer": 0.79,
+            "gt_block_count": 17,
+            "pred_block_count": 39,
+            "matched_block_count": 3,
+            "reading_order_pairs": 3,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 4,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.25,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 2,
+            "sfx_ref_chars": 4,
+            "sfx_cer": 0.5
+          },
+          {
+            "sample_id": "bench_04_forgotten_gate_borderless",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 56,
+            "edit_distance": 43,
+            "cer": 0.767857,
+            "gt_block_count": 4,
+            "pred_block_count": 7,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_05_rooftop_bento_handwritten",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "handwritten_margin",
+              "borderless_sfx"
+            ],
+            "ref_chars": 61,
+            "edit_distance": 51,
+            "cer": 0.836066,
+            "gt_block_count": 7,
+            "pred_block_count": 9,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_06_moon_shadow_brush",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 28,
+            "edit_distance": 19,
+            "cer": 0.678571,
+            "gt_block_count": 3,
+            "pred_block_count": 4,
+            "matched_block_count": 1,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 1,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 3,
+            "sfx_ref_chars": 9,
+            "sfx_cer": 0.333333
+          },
+          {
+            "sample_id": "hard_07_jp_furigana_ruby_vertical",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "furigana_ruby",
+              "screentone_overlap"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 56,
+            "cer": 0.651163,
+            "gt_block_count": 6,
+            "pred_block_count": 11,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_08_jp_overlapping_split_bubbles",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "overlapping_bubbles",
+              "cross_gutter_bleed",
+              "borderless_sfx"
+            ],
+            "ref_chars": 98,
+            "edit_distance": 73,
+            "cer": 0.744898,
+            "gt_block_count": 8,
+            "pred_block_count": 14,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_09_kr_webtoon_gradient_sfx",
+            "language": "ko",
+            "difficulty_tags": [
+              "full_color_manhwa",
+              "borderless_sfx",
+              "gradient_translucent_sfx"
+            ],
+            "ref_chars": 82,
+            "edit_distance": 79,
+            "cer": 0.963415,
+            "gt_block_count": 7,
+            "pred_block_count": 7,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 3,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_10_zh_manhua_traditional_vertical",
+            "language": "zh-tw",
+            "difficulty_tags": [
+              "traditional_zh_vertical",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 68,
+            "edit_distance": 24,
+            "cer": 0.352941,
+            "gt_block_count": 6,
+            "pred_block_count": 11,
+            "matched_block_count": 4,
+            "reading_order_pairs": 6,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 1,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 3,
+            "sfx_ref_chars": 8,
+            "sfx_cer": 0.375
+          },
+          {
+            "sample_id": "hard_11_jp_lowres_noisy_screentone",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "lowres_noisy_scan",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 51,
+            "cer": 0.593023,
+            "gt_block_count": 6,
+            "pred_block_count": 8,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_12_en_western_comic_curved_sfx",
+            "language": "en",
+            "difficulty_tags": [
+              "western_comic_italic",
+              "curved_sfx",
+              "borderless_sfx"
+            ],
+            "ref_chars": 206,
+            "edit_distance": 99,
+            "cer": 0.480583,
+            "gt_block_count": 9,
+            "pred_block_count": 14,
+            "matched_block_count": 6,
+            "reading_order_pairs": 15,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 3,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.333333,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 7,
+            "sfx_cer": 0.0
+          }
+        ]
+      },
+      "metrics_ja_8": {
+        "evaluated_samples": 8,
+        "dataset_samples": 8,
+        "micro_cer": 0.748677,
+        "macro_cer": 0.742453,
+        "total_edit_distance": 566,
+        "total_ref_chars": 756,
+        "reading_order_evaluated_samples": 1,
+        "reading_order_pairwise_accuracy_micro": 1.0,
+        "reading_order_kendall_tau_macro": 1.0,
+        "sfx_matched_gt": 2,
+        "sfx_total_gt": 10,
+        "sfx_recall": 0.2,
+        "by_language": {
+          "ja": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 566,
+            "micro_cer": 0.748677,
+            "reading_order_kendall_tau_macro": 1.0
+          }
+        },
+        "by_difficulty_tag": {
+          "borderless_sfx": {
+            "samples": 7,
+            "ref_chars": 670,
+            "edit_distance": 510,
+            "micro_cer": 0.761194,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "brush_calligraphy": {
+            "samples": 1,
+            "ref_chars": 28,
+            "edit_distance": 19,
+            "micro_cer": 0.678571,
+            "reading_order_kendall_tau_macro": null
+          },
+          "cross_gutter_bleed": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 73,
+            "micro_cer": 0.744898,
+            "reading_order_kendall_tau_macro": null
+          },
+          "furigana_ruby": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 56,
+            "micro_cer": 0.651163,
+            "reading_order_kendall_tau_macro": null
+          },
+          "handwritten_margin": {
+            "samples": 1,
+            "ref_chars": 61,
+            "edit_distance": 51,
+            "micro_cer": 0.836066,
+            "reading_order_kendall_tau_macro": null
+          },
+          "lowres_noisy_scan": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 51,
+            "micro_cer": 0.593023,
+            "reading_order_kendall_tau_macro": null
+          },
+          "overlapping_bubbles": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 73,
+            "micro_cer": 0.744898,
+            "reading_order_kendall_tau_macro": null
+          },
+          "screentone_overlap": {
+            "samples": 5,
+            "ref_chars": 569,
+            "edit_distance": 423,
+            "micro_cer": 0.743409,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "vertical_jp": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 566,
+            "micro_cer": 0.748677,
+            "reading_order_kendall_tau_macro": 1.0
+          }
+        },
+        "per_sample": [
+          {
+            "sample_id": "bench_01_shadow_temple_sfx",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 36,
+            "cer": 0.878049,
+            "gt_block_count": 5,
+            "pred_block_count": 6,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 2,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_03_protocol_zero_dense_jp",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 300,
+            "edit_distance": 237,
+            "cer": 0.79,
+            "gt_block_count": 17,
+            "pred_block_count": 39,
+            "matched_block_count": 3,
+            "reading_order_pairs": 3,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 4,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.25,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 2,
+            "sfx_ref_chars": 4,
+            "sfx_cer": 0.5
+          },
+          {
+            "sample_id": "bench_04_forgotten_gate_borderless",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 56,
+            "edit_distance": 43,
+            "cer": 0.767857,
+            "gt_block_count": 4,
+            "pred_block_count": 7,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_05_rooftop_bento_handwritten",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "handwritten_margin",
+              "borderless_sfx"
+            ],
+            "ref_chars": 61,
+            "edit_distance": 51,
+            "cer": 0.836066,
+            "gt_block_count": 7,
+            "pred_block_count": 9,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_06_moon_shadow_brush",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 28,
+            "edit_distance": 19,
+            "cer": 0.678571,
+            "gt_block_count": 3,
+            "pred_block_count": 4,
+            "matched_block_count": 1,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 1,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 3,
+            "sfx_ref_chars": 9,
+            "sfx_cer": 0.333333
+          },
+          {
+            "sample_id": "hard_07_jp_furigana_ruby_vertical",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "furigana_ruby",
+              "screentone_overlap"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 56,
+            "cer": 0.651163,
+            "gt_block_count": 6,
+            "pred_block_count": 11,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_08_jp_overlapping_split_bubbles",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "overlapping_bubbles",
+              "cross_gutter_bleed",
+              "borderless_sfx"
+            ],
+            "ref_chars": 98,
+            "edit_distance": 73,
+            "cer": 0.744898,
+            "gt_block_count": 8,
+            "pred_block_count": 14,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_11_jp_lowres_noisy_screentone",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "lowres_noisy_scan",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 51,
+            "cer": 0.593023,
+            "gt_block_count": 6,
+            "pred_block_count": 8,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          }
+        ]
+      }
+    },
+    {
+      "engine_id": "easyocr",
+      "display_name": "EasyOCR (CRAFT + per-lang CRNN, v1.7.2)",
+      "scope": "all_12_plates",
+      "languages_covered": [
+        "ja",
+        "ko",
+        "zh-TW",
+        "en"
+      ],
+      "predictions_file": "benchmarks/predictions/easyocr.jsonl",
+      "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/easyocr.jsonl",
+      "runtime_seconds_cpu": 194.01,
+      "metrics_all_12": {
+        "evaluated_samples": 12,
+        "dataset_samples": 12,
+        "micro_cer": 0.764094,
+        "macro_cer": 0.805319,
+        "total_edit_distance": 881,
+        "total_ref_chars": 1153,
+        "reading_order_evaluated_samples": 4,
+        "reading_order_pairwise_accuracy_micro": 0.947368,
+        "reading_order_kendall_tau_macro": 0.666667,
+        "sfx_matched_gt": 7,
+        "sfx_total_gt": 18,
+        "sfx_recall": 0.388889,
+        "by_language": {
+          "en": {
+            "samples": 1,
+            "ref_chars": 206,
+            "edit_distance": 66,
+            "micro_cer": 0.320388,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "ja": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 707,
+            "micro_cer": 0.935185,
+            "reading_order_kendall_tau_macro": -0.333333
+          },
+          "ko": {
+            "samples": 2,
+            "ref_chars": 123,
+            "edit_distance": 47,
+            "micro_cer": 0.382114,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "zh-tw": {
+            "samples": 1,
+            "ref_chars": 68,
+            "edit_distance": 61,
+            "micro_cer": 0.897059,
+            "reading_order_kendall_tau_macro": null
+          }
+        },
+        "by_difficulty_tag": {
+          "borderless_sfx": {
+            "samples": 11,
+            "ref_chars": 1067,
+            "edit_distance": 797,
+            "micro_cer": 0.746954,
+            "reading_order_kendall_tau_macro": 0.666667
+          },
+          "brush_calligraphy": {
+            "samples": 2,
+            "ref_chars": 96,
+            "edit_distance": 87,
+            "micro_cer": 0.90625,
+            "reading_order_kendall_tau_macro": null
+          },
+          "cross_gutter_bleed": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 92,
+            "micro_cer": 0.938776,
+            "reading_order_kendall_tau_macro": null
+          },
+          "curved_sfx": {
+            "samples": 1,
+            "ref_chars": 206,
+            "edit_distance": 66,
+            "micro_cer": 0.320388,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "full_color_manhwa": {
+            "samples": 2,
+            "ref_chars": 123,
+            "edit_distance": 47,
+            "micro_cer": 0.382114,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "furigana_ruby": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 84,
+            "micro_cer": 0.976744,
+            "reading_order_kendall_tau_macro": null
+          },
+          "gradient_translucent_sfx": {
+            "samples": 1,
+            "ref_chars": 82,
+            "edit_distance": 25,
+            "micro_cer": 0.304878,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "handwritten_margin": {
+            "samples": 1,
+            "ref_chars": 61,
+            "edit_distance": 56,
+            "micro_cer": 0.918033,
+            "reading_order_kendall_tau_macro": null
+          },
+          "lowres_noisy_scan": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 85,
+            "micro_cer": 0.988372,
+            "reading_order_kendall_tau_macro": null
+          },
+          "overlapping_bubbles": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 92,
+            "micro_cer": 0.938776,
+            "reading_order_kendall_tau_macro": null
+          },
+          "screentone_overlap": {
+            "samples": 5,
+            "ref_chars": 569,
+            "edit_distance": 533,
+            "micro_cer": 0.936731,
+            "reading_order_kendall_tau_macro": -0.333333
+          },
+          "traditional_zh_vertical": {
+            "samples": 1,
+            "ref_chars": 68,
+            "edit_distance": 61,
+            "micro_cer": 0.897059,
+            "reading_order_kendall_tau_macro": null
+          },
+          "vertical_jp": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 707,
+            "micro_cer": 0.935185,
+            "reading_order_kendall_tau_macro": -0.333333
+          },
+          "western_comic_italic": {
+            "samples": 1,
+            "ref_chars": 206,
+            "edit_distance": 66,
+            "micro_cer": 0.320388,
+            "reading_order_kendall_tau_macro": 1.0
+          }
+        },
+        "per_sample": [
+          {
+            "sample_id": "bench_01_shadow_temple_sfx",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 40,
+            "cer": 0.97561,
+            "gt_block_count": 5,
+            "pred_block_count": 4,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 2,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_02_magic_tower_manhwa",
+            "language": "ko",
+            "difficulty_tags": [
+              "full_color_manhwa",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 22,
+            "cer": 0.536585,
+            "gt_block_count": 4,
+            "pred_block_count": 8,
+            "matched_block_count": 4,
+            "reading_order_pairs": 6,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 1,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 2,
+            "sfx_ref_chars": 4,
+            "sfx_cer": 0.5
+          },
+          {
+            "sample_id": "bench_03_protocol_zero_dense_jp",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 300,
+            "edit_distance": 269,
+            "cer": 0.896667,
+            "gt_block_count": 17,
+            "pred_block_count": 34,
+            "matched_block_count": 3,
+            "reading_order_pairs": 3,
+            "reading_order_pairwise_accuracy": 0.333333,
+            "reading_order_kendall_tau": -0.333333,
+            "gt_sfx_count": 4,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.25,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 3,
+            "sfx_ref_chars": 6,
+            "sfx_cer": 0.5
+          },
+          {
+            "sample_id": "bench_04_forgotten_gate_borderless",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 56,
+            "edit_distance": 55,
+            "cer": 0.982143,
+            "gt_block_count": 4,
+            "pred_block_count": 6,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_05_rooftop_bento_handwritten",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "handwritten_margin",
+              "borderless_sfx"
+            ],
+            "ref_chars": 61,
+            "edit_distance": 56,
+            "cer": 0.918033,
+            "gt_block_count": 7,
+            "pred_block_count": 12,
+            "matched_block_count": 1,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_06_moon_shadow_brush",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 28,
+            "edit_distance": 26,
+            "cer": 0.928571,
+            "gt_block_count": 3,
+            "pred_block_count": 4,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_07_jp_furigana_ruby_vertical",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "furigana_ruby",
+              "screentone_overlap"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 84,
+            "cer": 0.976744,
+            "gt_block_count": 6,
+            "pred_block_count": 8,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_08_jp_overlapping_split_bubbles",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "overlapping_bubbles",
+              "cross_gutter_bleed",
+              "borderless_sfx"
+            ],
+            "ref_chars": 98,
+            "edit_distance": 92,
+            "cer": 0.938776,
+            "gt_block_count": 8,
+            "pred_block_count": 12,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_09_kr_webtoon_gradient_sfx",
+            "language": "ko",
+            "difficulty_tags": [
+              "full_color_manhwa",
+              "borderless_sfx",
+              "gradient_translucent_sfx"
+            ],
+            "ref_chars": 82,
+            "edit_distance": 25,
+            "cer": 0.304878,
+            "gt_block_count": 7,
+            "pred_block_count": 11,
+            "matched_block_count": 2,
+            "reading_order_pairs": 1,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 3,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.333333,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 2,
+            "sfx_ref_chars": 4,
+            "sfx_cer": 0.5
+          },
+          {
+            "sample_id": "hard_10_zh_manhua_traditional_vertical",
+            "language": "zh-tw",
+            "difficulty_tags": [
+              "traditional_zh_vertical",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 68,
+            "edit_distance": 61,
+            "cer": 0.897059,
+            "gt_block_count": 6,
+            "pred_block_count": 5,
+            "matched_block_count": 1,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 1,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 1,
+            "sfx_ref_chars": 8,
+            "sfx_cer": 0.125
+          },
+          {
+            "sample_id": "hard_11_jp_lowres_noisy_screentone",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "lowres_noisy_scan",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 85,
+            "cer": 0.988372,
+            "gt_block_count": 6,
+            "pred_block_count": 6,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_12_en_western_comic_curved_sfx",
+            "language": "en",
+            "difficulty_tags": [
+              "western_comic_italic",
+              "curved_sfx",
+              "borderless_sfx"
+            ],
+            "ref_chars": 206,
+            "edit_distance": 66,
+            "cer": 0.320388,
+            "gt_block_count": 9,
+            "pred_block_count": 15,
+            "matched_block_count": 8,
+            "reading_order_pairs": 28,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 3,
+            "matched_sfx_count": 3,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 7,
+            "sfx_ref_chars": 24,
+            "sfx_cer": 0.291667
+          }
+        ]
+      },
+      "metrics_ja_8": {
+        "evaluated_samples": 8,
+        "dataset_samples": 8,
+        "micro_cer": 0.935185,
+        "macro_cer": 0.950615,
+        "total_edit_distance": 707,
+        "total_ref_chars": 756,
+        "reading_order_evaluated_samples": 1,
+        "reading_order_pairwise_accuracy_micro": 0.333333,
+        "reading_order_kendall_tau_macro": -0.333333,
+        "sfx_matched_gt": 1,
+        "sfx_total_gt": 10,
+        "sfx_recall": 0.1,
+        "by_language": {
+          "ja": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 707,
+            "micro_cer": 0.935185,
+            "reading_order_kendall_tau_macro": -0.333333
+          }
+        },
+        "by_difficulty_tag": {
+          "borderless_sfx": {
+            "samples": 7,
+            "ref_chars": 670,
+            "edit_distance": 623,
+            "micro_cer": 0.929851,
+            "reading_order_kendall_tau_macro": -0.333333
+          },
+          "brush_calligraphy": {
+            "samples": 1,
+            "ref_chars": 28,
+            "edit_distance": 26,
+            "micro_cer": 0.928571,
+            "reading_order_kendall_tau_macro": null
+          },
+          "cross_gutter_bleed": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 92,
+            "micro_cer": 0.938776,
+            "reading_order_kendall_tau_macro": null
+          },
+          "furigana_ruby": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 84,
+            "micro_cer": 0.976744,
+            "reading_order_kendall_tau_macro": null
+          },
+          "handwritten_margin": {
+            "samples": 1,
+            "ref_chars": 61,
+            "edit_distance": 56,
+            "micro_cer": 0.918033,
+            "reading_order_kendall_tau_macro": null
+          },
+          "lowres_noisy_scan": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 85,
+            "micro_cer": 0.988372,
+            "reading_order_kendall_tau_macro": null
+          },
+          "overlapping_bubbles": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 92,
+            "micro_cer": 0.938776,
+            "reading_order_kendall_tau_macro": null
+          },
+          "screentone_overlap": {
+            "samples": 5,
+            "ref_chars": 569,
+            "edit_distance": 533,
+            "micro_cer": 0.936731,
+            "reading_order_kendall_tau_macro": -0.333333
+          },
+          "vertical_jp": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 707,
+            "micro_cer": 0.935185,
+            "reading_order_kendall_tau_macro": -0.333333
+          }
+        },
+        "per_sample": [
+          {
+            "sample_id": "bench_01_shadow_temple_sfx",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 40,
+            "cer": 0.97561,
+            "gt_block_count": 5,
+            "pred_block_count": 4,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 2,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_03_protocol_zero_dense_jp",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 300,
+            "edit_distance": 269,
+            "cer": 0.896667,
+            "gt_block_count": 17,
+            "pred_block_count": 34,
+            "matched_block_count": 3,
+            "reading_order_pairs": 3,
+            "reading_order_pairwise_accuracy": 0.333333,
+            "reading_order_kendall_tau": -0.333333,
+            "gt_sfx_count": 4,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.25,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 3,
+            "sfx_ref_chars": 6,
+            "sfx_cer": 0.5
+          },
+          {
+            "sample_id": "bench_04_forgotten_gate_borderless",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 56,
+            "edit_distance": 55,
+            "cer": 0.982143,
+            "gt_block_count": 4,
+            "pred_block_count": 6,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_05_rooftop_bento_handwritten",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "handwritten_margin",
+              "borderless_sfx"
+            ],
+            "ref_chars": 61,
+            "edit_distance": 56,
+            "cer": 0.918033,
+            "gt_block_count": 7,
+            "pred_block_count": 12,
+            "matched_block_count": 1,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_06_moon_shadow_brush",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 28,
+            "edit_distance": 26,
+            "cer": 0.928571,
+            "gt_block_count": 3,
+            "pred_block_count": 4,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_07_jp_furigana_ruby_vertical",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "furigana_ruby",
+              "screentone_overlap"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 84,
+            "cer": 0.976744,
+            "gt_block_count": 6,
+            "pred_block_count": 8,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_08_jp_overlapping_split_bubbles",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "overlapping_bubbles",
+              "cross_gutter_bleed",
+              "borderless_sfx"
+            ],
+            "ref_chars": 98,
+            "edit_distance": 92,
+            "cer": 0.938776,
+            "gt_block_count": 8,
+            "pred_block_count": 12,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_11_jp_lowres_noisy_screentone",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "lowres_noisy_scan",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 85,
+            "cer": 0.988372,
+            "gt_block_count": 6,
+            "pred_block_count": 6,
+            "matched_block_count": 0,
+            "reading_order_pairs": 0,
+            "reading_order_pairwise_accuracy": null,
+            "reading_order_kendall_tau": null,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          }
+        ]
+      }
+    },
+    {
+      "engine_id": "rapidocr_det_manga_ocr_ja",
+      "display_name": "RapidOCR Detector + manga-ocr Recognizer (v0.1.16)",
+      "scope": "ja_8_plates_only",
+      "languages_covered": [
+        "ja"
+      ],
+      "predictions_file": "benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl",
+      "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl",
+      "runtime_seconds_cpu": 212.26,
+      "notes": "manga-ocr is trained specifically for Japanese manga crops; evaluated on the 8 Japanese plates (ja_8_plates_only) using RapidOCR detector bounding boxes.",
+      "metrics_all_12": null,
+      "metrics_ja_8": {
+        "evaluated_samples": 8,
+        "dataset_samples": 8,
+        "micro_cer": 0.539683,
+        "macro_cer": 0.375656,
+        "total_edit_distance": 408,
+        "total_ref_chars": 756,
+        "reading_order_evaluated_samples": 8,
+        "reading_order_pairwise_accuracy_micro": 0.892308,
+        "reading_order_kendall_tau_macro": 0.845238,
+        "sfx_matched_gt": 2,
+        "sfx_total_gt": 10,
+        "sfx_recall": 0.2,
+        "by_language": {
+          "ja": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 408,
+            "micro_cer": 0.539683,
+            "reading_order_kendall_tau_macro": 0.845238
+          }
+        },
+        "by_difficulty_tag": {
+          "borderless_sfx": {
+            "samples": 7,
+            "ref_chars": 670,
+            "edit_distance": 390,
+            "micro_cer": 0.58209,
+            "reading_order_kendall_tau_macro": 0.823129
+          },
+          "brush_calligraphy": {
+            "samples": 1,
+            "ref_chars": 28,
+            "edit_distance": 3,
+            "micro_cer": 0.107143,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "cross_gutter_bleed": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 15,
+            "micro_cer": 0.153061,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "furigana_ruby": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 18,
+            "micro_cer": 0.209302,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "handwritten_margin": {
+            "samples": 1,
+            "ref_chars": 61,
+            "edit_distance": 31,
+            "micro_cer": 0.508197,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "lowres_noisy_scan": {
+            "samples": 1,
+            "ref_chars": 86,
+            "edit_distance": 21,
+            "micro_cer": 0.244186,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "overlapping_bubbles": {
+            "samples": 1,
+            "ref_chars": 98,
+            "edit_distance": 15,
+            "micro_cer": 0.153061,
+            "reading_order_kendall_tau_macro": 1.0
+          },
+          "screentone_overlap": {
+            "samples": 5,
+            "ref_chars": 569,
+            "edit_distance": 359,
+            "micro_cer": 0.630931,
+            "reading_order_kendall_tau_macro": 0.752381
+          },
+          "vertical_jp": {
+            "samples": 8,
+            "ref_chars": 756,
+            "edit_distance": 408,
+            "micro_cer": 0.539683,
+            "reading_order_kendall_tau_macro": 0.845238
+          }
+        },
+        "per_sample": [
+          {
+            "sample_id": "bench_01_shadow_temple_sfx",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 41,
+            "edit_distance": 23,
+            "cer": 0.560976,
+            "gt_block_count": 5,
+            "pred_block_count": 6,
+            "matched_block_count": 3,
+            "reading_order_pairs": 3,
+            "reading_order_pairwise_accuracy": 0.666667,
+            "reading_order_kendall_tau": 0.333333,
+            "gt_sfx_count": 2,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_03_protocol_zero_dense_jp",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 300,
+            "edit_distance": 281,
+            "cer": 0.936667,
+            "gt_block_count": 17,
+            "pred_block_count": 39,
+            "matched_block_count": 7,
+            "reading_order_pairs": 21,
+            "reading_order_pairwise_accuracy": 0.714286,
+            "reading_order_kendall_tau": 0.428571,
+            "gt_sfx_count": 4,
+            "matched_sfx_count": 1,
+            "sfx_recall": 0.25,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 4,
+            "sfx_cer": 0.0
+          },
+          {
+            "sample_id": "bench_04_forgotten_gate_borderless",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 56,
+            "edit_distance": 16,
+            "cer": 0.285714,
+            "gt_block_count": 4,
+            "pred_block_count": 7,
+            "matched_block_count": 3,
+            "reading_order_pairs": 3,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_05_rooftop_bento_handwritten",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "handwritten_margin",
+              "borderless_sfx"
+            ],
+            "ref_chars": 61,
+            "edit_distance": 31,
+            "cer": 0.508197,
+            "gt_block_count": 7,
+            "pred_block_count": 9,
+            "matched_block_count": 4,
+            "reading_order_pairs": 6,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "bench_06_moon_shadow_brush",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "brush_calligraphy",
+              "borderless_sfx"
+            ],
+            "ref_chars": 28,
+            "edit_distance": 3,
+            "cer": 0.107143,
+            "gt_block_count": 3,
+            "pred_block_count": 4,
+            "matched_block_count": 2,
+            "reading_order_pairs": 1,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 1,
+            "sfx_recall": 1.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 9,
+            "sfx_cer": 0.0
+          },
+          {
+            "sample_id": "hard_07_jp_furigana_ruby_vertical",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "furigana_ruby",
+              "screentone_overlap"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 18,
+            "cer": 0.209302,
+            "gt_block_count": 6,
+            "pred_block_count": 11,
+            "matched_block_count": 5,
+            "reading_order_pairs": 10,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 0,
+            "matched_sfx_count": 0,
+            "sfx_recall": null,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_08_jp_overlapping_split_bubbles",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "overlapping_bubbles",
+              "cross_gutter_bleed",
+              "borderless_sfx"
+            ],
+            "ref_chars": 98,
+            "edit_distance": 15,
+            "cer": 0.153061,
+            "gt_block_count": 8,
+            "pred_block_count": 14,
+            "matched_block_count": 6,
+            "reading_order_pairs": 15,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          },
+          {
+            "sample_id": "hard_11_jp_lowres_noisy_screentone",
+            "language": "ja",
+            "difficulty_tags": [
+              "vertical_jp",
+              "lowres_noisy_scan",
+              "screentone_overlap",
+              "borderless_sfx"
+            ],
+            "ref_chars": 86,
+            "edit_distance": 21,
+            "cer": 0.244186,
+            "gt_block_count": 6,
+            "pred_block_count": 8,
+            "matched_block_count": 4,
+            "reading_order_pairs": 6,
+            "reading_order_pairwise_accuracy": 1.0,
+            "reading_order_kendall_tau": 1.0,
+            "gt_sfx_count": 1,
+            "matched_sfx_count": 0,
+            "sfx_recall": 0.0,
+            "pred_sfx_count": null,
+            "sfx_precision": null,
+            "sfx_edit_distance": 0,
+            "sfx_ref_chars": 0,
+            "sfx_cer": null
+          }
+        ]
+      }
+    }
+  ]
+}
