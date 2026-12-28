@@ -1,26 +1,66 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "manga-ocr-bench"
-version = "1.0.0"
-description = "Open, copyright-free evaluation benchmark for manga and manhwa OCR: vertical text, screentone overlap, borderless SFX, reading order, and CER."
+version = "1.0.1"
+description = "MangaTranslate.com — Open, copyright-free evaluation benchmark & zero-dependency CLI for manga and manhwa OCR (vertical text, screentone overlap, borderless SFX, reading order, CER)."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
-  { name = "MangaTranslate Engineering (Ficory LLC)", email = "hello@mangatranslate.com" }
+  { name = "MangaTranslate.com (Ficory LLC)", email = "hello@mangatranslate.com" }
 ]
-keywords = ["manga-ocr", "ocr", "benchmark", "comic-translation", "japanese-ocr", "manhwa"]
+maintainers = [
+  { name = "MangaTranslate.com (Ficory LLC)", email = "hello@mangatranslate.com" }
+]
+keywords = [
+  "manga-ocr",
+  "ocr",
+  "benchmark",
+  "manga",
+  "manhwa",
+  "webtoon",
+  "comic-translation",
+  "japanese-ocr",
+  "reading-order",
+  "cer",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+  "Topic :: Software Development :: Testing",
+]
 dependencies = []
 
+[project.urls]
+Homepage = "https://www.mangatranslate.com/"
+Repository = "https://github.com/MangaTranslate/manga-ocr-bench"
+Dataset = "https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench"
+Documentation = "https://www.mangatranslate.com/developers/mcp/"
+Issues = "https://github.com/MangaTranslate/manga-ocr-bench/issues"
+
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "build>=1.2", "twine>=5.0"]
 
 [project.scripts]
-manga-ocr-eval = "eval_ocr:main"
+manga-ocr-bench = "manga_ocr_bench.cli:main"
+manga-ocr-eval = "manga_ocr_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src", "."]

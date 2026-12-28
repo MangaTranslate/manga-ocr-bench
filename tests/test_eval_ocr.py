@@ -199,3 +199,13 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert demo_rep.sfx_precision is None
     assert demo_rep.sfx_micro_cer is None
 
+
+def test_package_public_api_and_cli_module_roundtrip() -> None:
+    import manga_ocr_bench as mob
+    from manga_ocr_bench import cli
+
+    assert isinstance(mob.__version__, str) and mob.__version__.startswith("1.")
+    assert mob.compute_cer("漫画翻訳", "漫画翻訳") == (0, 4, 0.0)
+    repo_root = Path(__file__).resolve().parent.parent
+    gt_path = repo_root / "dataset" / "ground_truth.jsonl"
+    assert cli.main(["--ground-truth", str(gt_path), "--validate-only"]) == 0

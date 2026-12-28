@@ -1,0 +1,6 @@
+include LICENSE README.md pyproject.toml
+recursive-include src *.py
+recursive-include schemas *.json
+recursive-include tests *.py
+prune assets
+prune dataset/images

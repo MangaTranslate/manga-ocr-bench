@@ -14,11 +14,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pytest
-        run: pip install pytest
-      - name: Run evaluator unit tests
+      - name: Install test and packaging tools
+        run: pip install pytest build twine
+      - name: Run evaluator and package unit tests
         run: pytest -q
-      - name: Validate dataset integrity
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Verify package metadata with twine
+        run: twine check dist/*
+      - name: Install built wheel and smoke-test CLI
+        run: |
+          pip install --no-deps --force-reinstall dist/*.whl
+          manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --validate-only
+          manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions dataset/ground_truth.jsonl
+      - name: Backward-compatible root script check
         run: python3 eval_ocr.py --ground-truth dataset/ground_truth.jsonl --validate-only
-      - name: Smoke-test evaluation against oracle sanity predictions
-        run: python3 eval_ocr.py --ground-truth dataset/ground_truth.jsonl --predictions dataset/ground_truth.jsonl

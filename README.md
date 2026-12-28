@@ -35,9 +35,22 @@ Full SHA-256 checksums and provenance attestations live in [`dataset/provenance.
 3. **Out-of-Bubble / Borderless SFX Recall, Precision & CER**:
    - Measures detection/recognition **Recall** across the 9 `is_sfx=true` regions, optional **Precision** when predictions annotate `is_sfx`/`role`, and **Matched SFX Micro CER**.
 
-## Quick Start & Reproducible Commands
+## Installation & Quick Start
+
+Install the zero-dependency Python package directly from source (PEP 621 / `pyproject.toml`, Python ≥ 3.10):
 
 ```bash
+pip install "git+https://github.com/MangaTranslate/manga-ocr-bench.git"
+# Or from a local clone:
+pip install -e .
+```
+
+The dataset plates and annotations are also mirrored on Hugging Face Datasets: [`MangaTranslate/manga-ocr-bench`](https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench).
+
+```bash
+# 1. Validate dataset integrity (via installed CLI or standalone eval_ocr.py)
+manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --validate-only
+# (Equivalent backward-compatible script invocation:)
 # 1. Validate dataset integrity (files, schema fields, and SHA-256 checksums)
 python3 eval_ocr.py --ground-truth dataset/ground_truth.jsonl --validate-only
 
@@ -83,6 +96,7 @@ Both `"regions"` and `"blocks"` keys are accepted by `eval_ocr.py`.
 
 ```text
 manga-ocr-bench/
+├── src/manga_ocr_bench/                     # PEP 621 installable Python package & CLI (`manga-ocr-bench`)
 ├── eval_ocr.py                              # Zero-dependency CLI evaluator (CER, reading order, SFX recall)
 ├── dataset/
 │   ├── ground_truth.jsonl                   # 6 plates, 40 human-verified text regions, 9 SFX regions
@@ -121,5 +135,5 @@ If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipe
 Maintained by **MangaTranslate ([mangatranslate.com](https://www.mangatranslate.com/))**, operated by **Ficory LLC**.
 
 - **MCP Server & REST API v3 Starter Kit (MIT)**: [`MangaTranslate/mangatranslate-mcp`](https://github.com/MangaTranslate/mangatranslate-mcp)
-- **Hugging Face Dataset Card**: [`HF_DATASET_CARD.md`](HF_DATASET_CARD.md)
+- **Hugging Face Dataset**: [`MangaTranslate/manga-ocr-bench`](https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench) ([`HF_DATASET_CARD.md`](HF_DATASET_CARD.md))
 - **License**: [MIT License](LICENSE)
