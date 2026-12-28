@@ -9,7 +9,7 @@
 - **Dual Licensing (Unambiguous Reuse)**: All **evaluation code, CLI, schemas, and benchmark scripts** are released under the **[MIT License](LICENSE)**; all **24 benchmark images and manually verified ground-truth annotations** (`dataset/`) are dedicated to the Public Domain under **[CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/)**.
 - **Normalization Standard**: All CER and block-matching evaluations apply deterministic Unicode **`NFKC`** normalization (whitespace stripped, punctuation preserved by default).
 
-## Benchmark Composition (v3.1 — 24 Single-Page Plates, 109 Regions, 4 Languages)
+## Benchmark Composition (v3.2 — 24 Single-Page Plates, 109 Regions, 4 Languages)
 
 All **24 single-page plates** (21 RGB PNG plates + 3 RGB JPEG plates) are original AI-assisted copyright-free synthetic test artwork with zero real-person likenesses, zero copyrighted characters, zero watermarks, zero EXIF metadata, and zero PII, released under **CC0-1.0**. Ground-truth text and reading order were manually verified region-by-region (**109 annotated text regions**, mean **4.54 regions/page**, **1,280 Unicode NFKC-normalized reference characters**, including **28 out-of-bubble / stylized SFX regions**) across **4 languages** (`ja` × 10, `ko` × 5, `zh-TW` × 5, `en` × 4) and **12 difficulty dimensions**.
 
@@ -48,60 +48,66 @@ Full SHA-256 checksums and provenance attestations live in [`dataset/provenance.
 
 1. **Character Error Rate (CER — Unicode `NFKC` Normalization)**:
    - Exact Wagner-Fischer Levenshtein edit distance over **Unicode `NFKC`**-normalized, whitespace-stripped reading-order text (`--unicode-form`, `--keep-whitespace`, `--strip-punctuation` configurable).
-   - Reports corpus-level **Micro CER** ($\sum d_i / \sum |r_i|$), page-mean **Macro CER**, and breakdowns by `difficulty_tags` and `language`.
+   - Reports corpus-level **Micro CER** ($\sum d_i / \sum |r_i|$), unrounded per-page mean **Macro CER**, and breakdowns by `difficulty_tags` and `language`.
+   - Pass `--evaluated-only` when scoring language-subset prediction JSONLs (e.g., 19-plate RapidOCR or 10-plate JA-10 `manga-ocr`) so omitted samples are excluded rather than penalized as empty predictions.
 2. **Reading-Order Accuracy (Pairwise Accuracy & Kendall's $\tau$ with Matched-Page Denominator)**:
    - Predicted text regions are aligned 1-to-1 to ground-truth regions by lowest normalized block CER ($\le 0.50$ default threshold).
    - Across all matched region pairs $(i, j)$ with $g_i < g_j$, computes **Pairwise Reading-Order Accuracy** ($\text{concordant} / \text{total pairs}$) and **Kendall's $\tau$** ($(\text{concordant} - \text{discordant}) / \text{total pairs} \in [-1, 1]$). Pages with $< 2$ matched regions report `null` rather than fabricating a score, and all summary tables explicitly display `(n=matched/evaluated)`.
-3. **Out-of-Bubble / Borderless SFX Recall, Precision & CER**:
-   - Measures detection/recognition **Recall** across the 28 `is_sfx=true` regions, optional **Precision** when predictions annotate `is_sfx`/`role`, and **Matched SFX Micro CER**.
+3. **Out-of-Bubble / Borderless SFX Text-Recovery Recall, `is_sfx` Classification & CER**:
+   - **SFX Text-Recovery Recall** measures how many of the 28 `is_sfx=true` ground-truth regions have their text recovered (matched at block CER $\le 0.50$, regardless of whether the OCR engine emits an `is_sfx` type tag — ensuring fair comparison with generic OCR engines that output no semantic role).
+   - When predictions annotate `is_sfx`/`role` (such as `MangaTranslate API v3`), the evaluator also reports strict **`is_sfx` Classification Recall** (`75.00%`, `21/28`), **`is_sfx` Precision** (`84.00%`, `21/25`), and **Matched SFX Micro CER** (`10.64%`).
 
-## Measured 4-Engine OCR Benchmark (v3.1)
+## Measured 4-Engine OCR Benchmark (v3.2)
 
-All numbers below were **directly executed** on the 24 single-page plates (`dataset/ground_truth.jsonl`, 109 regions, 1,280 Unicode `NFKC`-normalized reference chars, 28 SFX) and scored with `manga-ocr-bench v3.1.0`. Raw prediction JSONLs are checked into [`benchmarks/predictions/`](benchmarks/predictions/) and full per-sample/per-tag breakdowns live in [`benchmarks/open_source_baselines.md`](benchmarks/open_source_baselines.md) & [`benchmarks/open_source_baselines.json`](benchmarks/open_source_baselines.json):
+All numbers below were **directly executed** on the 24 single-page plates (`dataset/ground_truth.jsonl`, 109 regions, 1,280 Unicode `NFKC`-normalized reference chars, 28 SFX) and scored with `manga-ocr-bench v3.2.0`. Raw prediction JSONLs are checked into [`benchmarks/predictions/`](benchmarks/predictions/) and full per-sample/per-tag breakdowns live in [`benchmarks/open_source_baselines.md`](benchmarks/open_source_baselines.md) & [`benchmarks/open_source_baselines.json`](benchmarks/open_source_baselines.json):
 
 - **MangaTranslate Production API v3 (Document v5)**: Measured via live public HTTPS API (`https://www.mangatranslate.com/api/v3/`, `translator="auto"`, `blocks[i].text.source`); independently reproducible via `MANGA_API_KEY=<your-key> python3 benchmarks/run_mangatranslate_api.py`.
-- **EasyOCR v1.7.2, RapidOCR ONNX v1.4.4, RapidOCR + `manga-ocr` v0.1.16**: Measured locally on deterministic CPU (`gpu=False` / `force_cpu=True`) via [`benchmarks/run_open_source_baselines.py`](benchmarks/run_open_source_baselines.py) using spatial multi-line bubble clustering on horizontal LTR pages. Default `RapidOCR ONNX (ch_PP-OCRv4)` does not ship a Korean Hangul dictionary and is therefore evaluated strictly on its **19 supported plates** (`ja` + `zh-TW` + `en`, 1,058 ref chars, 21 SFX), with Korean reported as `N/A (no Korean dictionary)`.
+- **EasyOCR v1.7.2, RapidOCR ONNX v1.4.4, RapidOCR + `manga-ocr` v0.1.16**: Measured locally on deterministic CPU (`gpu=False` / `force_cpu=True`) via [`benchmarks/run_open_source_baselines.py`](benchmarks/run_open_source_baselines.py) using overlap-aware spatial bubble clustering on both LTR and RTL pages. Default `RapidOCR ONNX (ch_PP-OCRv4)` does not ship a Korean Hangul dictionary and is therefore evaluated strictly on its **19 supported plates** (`ja` + `zh-TW` + `en`, 1,058 ref chars, 21 SFX) using `--evaluated-only`.
 
 ### 1. Multilingual Leaderboard (`ja` × 10, `ko` × 5, `zh-TW` × 5, `en` × 4 · 1,280 Ref Chars · 28 SFX)
 
-| Engine / Reference | Execution | Scope | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's $\tau$ ↑ | SFX Recall ↑ |
+| Engine / Reference | Execution | Scope | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's $\tau$ ↑ | SFX Text-Recovery Recall ↑ |
 | :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
 | **Oracle Upper Bound** (`dataset/ground_truth.jsonl`) | Reference | `24/24` | `0.00%` (`0/1280`) | `0.00%` | `100.00% (n=24/24)` | `1.0000 (n=24/24)` | `100.00%` (`28/28`) |
-| **MangaTranslate Production API v3 (Document v5)** | Production Cloud API | `24/24` | **`2.11%`** (`27/1280`) | **`1.34%`** | **`99.53% (n=24/24)`** | **`0.9977 (n=24/24)`** | **`100.00%`** (`28/28`) |
+| **MangaTranslate Production API v3 (Document v5)** | Production Cloud API | `24/24` | **`2.11%`** (`27/1280`) | **`1.34%`** | **`99.53% (n=24/24)`** | **`0.9977 (n=24/24)`** | **`100.00%`** (`28/28`)\* |
 | **Synthetic Bubble-Only Ablation** (`examples/bubble_only_synthetic_demo.jsonl`, drops all 28 SFX) | Reference Ablation | `24/24` | `11.02%` (`141/1280`) | `11.66%` | `100.00% (n=24/24)` | `1.0000 (n=24/24)` | `0.00%` (`0/28`) |
-| **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | Open-Source CPU | `24/24` | `49.84%` (`638/1280`) | `52.53%` | `96.55% (n=13/24)` | `0.9780 (n=13/24)` | `39.29%` (`11/28`) |
-| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | Open-Source CPU | `19/19 (no KO)` | `35.54%` (`376/1058`) | `43.65%` | `100.00% (n=8/19)` | `1.0000 (n=8/19)` | `38.10%` (`8/21`) |
+| **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | Open-Source CPU | `24/24` | `42.58%` (`545/1280`) | `50.34%` | `99.08% (n=13/24)` | `0.9957 (n=13/24)` | `53.57%` (`15/28`) |
+| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | Open-Source CPU | `19/19 (no KO)` | `34.22%` (`362/1058`) | `42.92%` | `100.00% (n=9/19)` | `1.0000 (n=9/19)` | `38.10%` (`8/21`) |
+
+\* For `MangaTranslate Production API v3`, **SFX Text-Recovery Recall** is `100.00%` (`28/28`), while strict **`is_sfx` type classification recall** is `75.00%` (`21/28`), **`is_sfx` precision** is `84.00%` (`21/25`), and **matched SFX Micro CER** is `10.64%`.
 
 ### 2. Japanese 10-Plate Subset (`ja` × 10 · 445 Ref Chars · 10 SFX)
 
-| Pipeline | Execution | Scope | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's $\tau$ ↑ | SFX Recall ↑ |
+| Pipeline | Execution | Scope | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's $\tau$ ↑ | SFX Text-Recovery Recall ↑ |
 | :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
 | **MangaTranslate Production API v3 (Document v5)** | Production Cloud API | `10/10` | **`1.12%`** (`5/445`) | **`1.26%`** | **`100.00% (n=10/10)`** | **`1.0000 (n=10/10)`** | **`100.00%`** (`10/10`) |
-| **RapidOCR Detector + `manga-ocr` Recognizer (v0.1.16)** | Open-Source CPU | `10/10` | `33.71%` (`150/445`) | `33.75%` | `96.30% (n=9/10)` | `0.9259 (n=9/10)` | `20.00%` (`2/10`) |
-| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | Open-Source CPU | `10/10` | `73.03%` (`325/445`) | `73.72%` | `N/A (n=0/10)` | `N/A (n=0/10)` | `10.00%` (`1/10`) |
+| **RapidOCR Detector + `manga-ocr` Recognizer (v0.1.16)** | Open-Source CPU | `10/10` | `31.01%` (`138/445`) | `30.82%` | `100.00% (n=10/10)` | `1.0000 (n=10/10)` | `20.00%` (`2/10`) |
+| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | Open-Source CPU | `10/10` | `72.13%` (`321/445`) | `72.81%` | `N/A (n=0/10)` | `N/A (n=0/10)` | `10.00%` (`1/10`) |
 | **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | Open-Source CPU | `10/10` | `96.18%` (`428/445`) | `95.85%` | `N/A (n=0/10)` | `N/A (n=0/10)` | `10.00%` (`1/10`) |
 
 ### 3. Per-Language Micro CER Breakdown (All 24 Plates)
 
 | Language | Plates | Ref Chars | MangaTranslate API v3 ↓ | EasyOCR (CPU) ↓ | RapidOCR ONNX (CPU) ↓ |
 | :--- | :---: | ---: | ---: | ---: | ---: |
-| `en` | 4 | 450 | **`3.78%`** | `26.44%` | `5.56%` |
-| `ja` | 10 | 445 | **`1.12%`** | `96.18%` | `73.03%` |
-| `ko` | 5 | 222 | **`2.25%`** | `22.07%` | `N/A (no Korean dictionary)` |
-| `zh-TW` | 5 | 163 | **`0.00%`** | `25.77%` | `15.95%` |
+| `en` | 4 | 450 | `3.78%` | `8.00%` | **`3.33%`** |
+| `ja` | 10 | 445 | **`1.12%`** | `96.18%` | `72.13%` |
+| `ko` | 5 | 222 | **`2.25%`** | `17.57%` | `N/A (no Korean dictionary)` |
+| `zh-TW` | 5 | 163 | **`0.00%`** | `25.77%` | `15.95%`† |
+
+† `RapidOCR ONNX (ch_PP-OCRv4)` ships a Simplified-Chinese character dictionary; on `zh-TW` (5 plates, 163 chars), 8 of its 26 character edits are Simplified/Traditional variants (e.g., `處→处`, `隨→随`).
 
 Key empirical takeaways:
-- **Horizontal Comics vs. Vertical CJK Manga**: With spatial multi-line bubble clustering on horizontal LTR plates, `RapidOCR ONNX` achieves **`5.56%` English Micro CER** (`0.00%` CER on `bench_26`, `bench_27`, and `bench_28`) and `15.95%` on Traditional Chinese manhua — demonstrating that horizontal printed comics are well within open-source document OCR reach, while **vertical Japanese (`73.03%–96.18%`) and borderless SFX (`10%–39%` recall)** remain the decisive bottleneck.
+- **Horizontal Comics vs. Vertical CJK Manga**: With overlap-aware spatial bubble clustering on horizontal LTR plates, `RapidOCR ONNX` achieves **`3.33%` English Micro CER** (`0.00%` CER on `bench_26`, `bench_27`, and `bench_28` — slightly outperforming MangaTranslate's `3.78%` on English) and `EasyOCR` achieves **`8.00%` English Micro CER**. This confirms that horizontal printed Western comics are well within modern open-source OCR reach, while **vertical Japanese (`72.13%–96.18%` vs. `1.12%`) and borderless SFX (`10%–53.57%` vs. `100.00%`)** remain the decisive failure frontier.
+- **Detector Bottleneck in Hybrid Japanese Pipelines**: With RTL vertical column clustering, `RapidOCR + manga-ocr` achieves **`100.00% (n=10/10)` reading-order accuracy** and `31.01%` Micro CER on JA-10, isolating missed borderless SFX (`20.00%` recall) as its dominant error source.
 - **SFX Omission Cost**: Even with perfect speech-bubble recognition (synthetic bubble-only ablation), omitting out-of-bubble SFX incurs an **11.02% corpus Micro CER** penalty (`141/1280` missing characters).
-- **Comic-Native Multimodal Pipeline**: Across all 24 plates, **MangaTranslate Production API v3** achieves **2.11% Micro CER** (`1.34%` Macro CER), **99.53% (n=24/24) reading-order accuracy** ($\tau = 0.9977$), and **100.00% SFX Recall (28/28)**.
 
 ## Scope, Fairness & Limitations
 
 To keep benchmark interpretation scientifically honest, please note the following boundaries:
 
-1. **Synthetic Single-Page Scope**: All 24 plates are **original AI-assisted copyright-free synthetic single-page images** (mean `4.54` regions/page, `109` total regions) authored specifically for copyright-free open evaluation. This 24-plate OCR benchmark is an **independent batch** separate from the earlier 5-plate lossless PNG-vs-JPEG compositing fidelity pilot.
-2. **Excluded Layouts**: v3.1 intentionally focuses on single-page bubble, vertical/horizontal text, screentone, and SFX recognition; it does **not** include two-page cross-gutter spreads or dense Japanese furigana/ruby glosses.
-3. **Production Cloud API vs. Local Open-Source CPU Baselines**: `MangaTranslate Production API v3` is a commercial cloud multimodal pipeline (evaluated via live public HTTPS API), whereas `EasyOCR`, `RapidOCR`, and `RapidOCR + manga-ocr` are lightweight local CPU open-source engines. Furthermore, default `RapidOCR (ch_PP-OCRv4)` lacks a Korean dictionary and is therefore scored strictly on its 19 supported plates (`ja`/`zh-TW`/`en`) rather than penalized on Hangul.
+1. **Synthetic Single-Page Scope**: All 24 plates are **original AI-assisted copyright-free synthetic single-page images** (mean `4.54` regions/page, `109` total regions) authored specifically for copyright-free `CC0-1.0` open evaluation. This 24-plate OCR benchmark is an **independent batch** separate from the earlier 5-plate lossless PNG-vs-JPEG compositing fidelity pilot.
+2. **Excluded Layouts**: v3.2 intentionally focuses on single-page bubble, vertical/horizontal text, screentone, and SFX recognition; it does **not** include two-page cross-gutter spreads or dense Japanese furigana/ruby glosses.
+3. **Production Cloud API vs. Local Open-Source CPU Baselines**: `MangaTranslate Production API v3` is a commercial cloud multimodal pipeline (evaluated via live public HTTPS API), whereas `EasyOCR`, `RapidOCR`, and `RapidOCR + manga-ocr` are lightweight local CPU open-source engines. Default `RapidOCR (ch_PP-OCRv4)` lacks a Korean dictionary (scored strictly on its 19 supported plates via `--evaluated-only`) and uses a Simplified-Chinese character set (causing 8 of 26 edits on `zh-TW`).
 4. **Community Baselines Welcome**: We warmly welcome community pull requests adding reproducible scripts and raw prediction JSONLs for **open-source VLMs** (e.g., Qwen-VL / InternVL) and **comic-specific text detectors** (e.g., `comic-text-detector` + `manga-ocr`) under the exact same `manga-ocr-bench` NFKC scorer.
 
 ## Installation & Quick Start
@@ -125,23 +131,34 @@ python3 eval_ocr.py --ground-truth dataset/ground_truth.jsonl --validate-only
 # 2. Run unit & dataset regression tests
 pytest -q
 
-# 3. Re-score any bundled prediction JSONL (e.g., MangaTranslate API v3 or RapidOCR)
+# 3. Re-score full 24-plate predictions (MangaTranslate API v3 or EasyOCR)
 manga-ocr-bench \
   --ground-truth dataset/ground_truth.jsonl \
   --predictions benchmarks/predictions/mangatranslate_api_v3.jsonl \
   --report-json reports/eval_report.json \
   --report-md reports/eval_report.md
 
-# 4. Independently reproduce MangaTranslate Production API v3 with your own API key
+# 4. Re-score language-subset predictions (RapidOCR 19-plate non-KO / JA-10 manga-ocr)
+manga-ocr-bench \
+  --ground-truth dataset/ground_truth.jsonl \
+  --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl \
+  --evaluated-only
+
+manga-ocr-bench \
+  --ground-truth dataset/ground_truth.jsonl \
+  --predictions benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl \
+  --evaluated-only
+
+# 5. Independently reproduce MangaTranslate Production API v3 with your own API key
 MANGA_API_KEY=<your-personal-key> python3 benchmarks/run_mangatranslate_api.py --evaluate
 
-# 5. Independently reproduce local CPU open-source baselines (requires optional OCR deps)
+# 6. Independently reproduce local CPU open-source baselines (requires optional OCR deps)
 python3 benchmarks/run_open_source_baselines.py
 ```
 
 ## Prediction File Format
 
-Each line in `predictions.jsonl` must match [`schemas/predictions.schema.json`](schemas/predictions.schema.json):
+Each line in `predictions.jsonl` must match [`schemas/predictions.schema.json`](schemas/predictions.schema.json) (accepting either `"regions"` or `"blocks"` via `oneOf`):
 
 ```json
 {
@@ -153,31 +170,29 @@ Each line in `predictions.jsonl` must match [`schemas/predictions.schema.json`](
 }
 ```
 
-Both `"regions"` and `"blocks"` keys are accepted by `eval_ocr.py`.
-
 ## Repository Layout
 
 ```text
 manga-ocr-bench/
 ├── src/manga_ocr_bench/                     # PEP 621 installable Python package & CLI (`manga-ocr-bench`, MIT)
-├── eval_ocr.py                              # Zero-dependency Unicode NFKC CLI evaluator (MIT)
+├── eval_ocr.py                              # Zero-dependency Unicode NFKC CLI evaluator (`--evaluated-only`, MIT)
 ├── dataset/                                 # CC0-1.0 Public Domain dataset
 │   ├── ground_truth.jsonl                   # 24 plates, 109 human-verified text regions, 28 SFX regions (CC0-1.0)
 │   ├── provenance.json                      # SHA-256 checksums, EXIF-free & copyright-free attestation
 │   └── images/                              # 24 EXIF-stripped RGB single-page plates (21 PNG + 3 JPEG, CC0-1.0)
 ├── benchmarks/
 │   ├── run_mangatranslate_api.py            # Zero-dep MIT script to reproduce Production API v3 via MANGA_API_KEY
-│   ├── run_open_source_baselines.py         # Reproducible CPU runner (spatial bubble clustering, RapidOCR 19-plate scope)
-│   ├── open_source_baselines.md             # Measured 4-engine benchmark report with exact versions & RO denominators
+│   ├── run_open_source_baselines.py         # Reproducible CPU runner (LTR/RTL spatial clustering, RapidOCR 19-plate scope)
+│   ├── open_source_baselines.md             # Measured 4-engine benchmark report with RO denominators & SFX breakdown
 │   ├── open_source_baselines.json           # Full per-sample, per-language & per-tag JSON metrics
 │   └── predictions/                         # Raw prediction JSONLs for all 4 engines (direct re-scoring)
 ├── examples/
 │   └── bubble_only_synthetic_demo.jsonl     # Synthetic bubble-only ablation fixture across all 24 plates
 ├── schemas/
 │   ├── ground_truth.schema.json             # JSON Schema (2020-12) for CC0-1.0 ground truth
-│   └── predictions.schema.json              # JSON Schema (2020-12) for predictions
+│   └── predictions.schema.json              # JSON Schema (2020-12) accepting `regions` or `blocks` (`oneOf`)
 ├── tests/
-│   └── test_eval_ocr.py                     # Pytest suite covering CER, Kendall's tau, clustering, SFX, SHA-256 & baselines
+│   └── test_eval_ocr.py                     # Pytest suite covering CER, Kendall's tau, clustering, schema, SFX & baselines
 ├── HF_DATASET_CARD.md                       # Ready-to-upload Hugging Face Datasets card
 ├── CITATION.cff                             # CFF 1.2.0 citation metadata
 ├── pyproject.toml
@@ -186,14 +201,14 @@ manga-ocr-bench/
 
 ## Citation
 
-If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipeline benchmarks, please cite:
+If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipeline benchmarks, please cite (aligned with [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
 @dataset{mangatranslate_manga_ocr_bench_2026,
-  title     = {Manga-OCR-Bench: An Open Copyright-Free Multilingual Benchmark for Single-Page Manga, Manhwa, Manhua, Borderless SFX, and Reading-Order OCR},
-  author    = {{MangaTranslate Engineering} and {Ficory LLC}},
+  title     = {Manga OCR Bench: Multilingual Single-Page Manga, Manhwa, Manhua & Borderless SFX Evaluation Benchmark},
+  author    = {{MangaTranslate.com Engineering (Ficory LLC)}},
   year      = {2026},
-  version   = {3.1.0},
+  version   = {3.2.0},
   url       = {https://github.com/MangaTranslate/manga-ocr-bench},
   license   = {CC0-1.0 (dataset) / MIT (code)}
 }

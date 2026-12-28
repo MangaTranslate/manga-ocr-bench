@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reproducible runner for OCR baselines on Manga-OCR-Bench v3.1 (24 single-page plates).
+Reproducible runner for OCR baselines on Manga-OCR-Bench v3.2 (24 single-page plates).
 
 Evaluates 3 public open-source CPU pipelines directly from PyPI packages:
   1. rapidocr_onnxruntime (PP-OCRv4 ONNX CPU, ch_PP-OCRv4 dictionary: evaluated
@@ -47,43 +47,71 @@ def _box_bbox(box: list[list[float]]) -> tuple[float, float, float, float]:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+def _group_blocks_into_rows(
+    blocks: list[tuple[tuple[float, float, float, float], str]],
+    *,
+    rtl: bool,
+) -> list[str]:
+    """Group clustered blocks into horizontal panel rows without giant-box spillover.
+
+    A block joins an existing row only if it has >= 35% vertical overlap against
+    the row's anchor block (the first/topmost block of that row), preventing tall
+    SFX clusters from swallowing blocks in separate panels below.
+    """
+    ordered_by_y = sorted(blocks, key=lambda b: (b[0][1], -b[0][2] if rtl else b[0][0]))
+    rows: list[list[tuple[tuple[float, float, float, float], str]]] = []
+    row_anchors: list[tuple[float, float]] = []
+
+    for blk in ordered_by_y:
+        bx0, by0, bx1, by1 = blk[0]
+        bh = max(by1 - by0, 1.0)
+        placed = False
+        if rows:
+            ay0, ay1 = row_anchors[-1]
+            ah = max(ay1 - ay0, 1.0)
+            v_overlap = min(by1, ay1) - max(by0, ay0)
+            if v_overlap >= 0.35 * min(bh, ah):
+                rows[-1].append(blk)
+                placed = True
+        if not placed:
+            rows.append([blk])
+            row_anchors.append((by0, by1))
+
+    result: list[str] = []
+    for row in rows:
+        if rtl:
+            row.sort(key=lambda b: (-b[0][2], b[0][1]))
+        else:
+            row.sort(key=lambda b: (b[0][0], b[0][1]))
+        for _, txt in row:
+            result.append(txt)
+    return result
+
+
 def sort_boxes_reading_order(
     items: list[tuple[list[list[float]], str]],
     reading_direction: str,
     width: int,
     height: int,
 ) -> list[str]:
-    """Order detected OCR boxes into comic reading order.
+    """Order detected OCR boxes into comic reading order with overlap-aware clustering.
 
-    - For horizontal LTR layouts (`en`, `ko`, horizontal `zh-TW`): spatially clusters
-      adjacent text lines belonging to the same speech bubble or narration box
-      (horizontal overlap/proximity + vertical gap <= 1.8x line height + compatible
-      line height), sorts lines strictly top-to-bottom within each bubble, and orders
-      clustered blocks top-to-bottom / left-to-right by panel rows.
-    - For vertical RTL layouts (`ja`, vertical `zh-TW`): sorts boxes right-to-left
-      within vertical panel tiers.
+    - Horizontal LTR (`en`, `ko`, horizontal `zh-TW`): clusters tightly stacked lines
+      within the same speech bubble (horizontal overlap >= 25% of narrower line width,
+      compatible line height <= 1.8x, vertical gap <= 1.15x shorter line height), sorts
+      intra-bubble lines top-to-bottom, and orders bubbles top-to-bottom / left-to-right
+      via anchor-overlap row grouping.
+    - Vertical RTL (`ja`, vertical `zh-TW`): clusters adjacent vertical columns belonging
+      to the same speech bubble (vertical overlap >= 40% of shorter column, compatible
+      column width <= 2.2x, horizontal gap <= 1.2x narrower column), sorts intra-bubble
+      columns right-to-left, and orders bubbles top-to-bottom / right-to-left via
+      anchor-overlap row grouping (eliminating hard height/3 slicing errors).
     """
+    del width, height  # pure box-geometry clustering requires no arbitrary page-fraction cuts
     cleaned = [(box, txt.strip()) for box, txt in items if txt and txt.strip()]
     if not cleaned:
         return []
 
-    if reading_direction.startswith("rtl"):
-        def box_center(box: list[list[float]]) -> tuple[float, float]:
-            x0, y0, x1, y1 = _box_bbox(box)
-            return ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
-
-        band_h = max(height / 3.0, 1.0)
-        ordered = sorted(
-            cleaned,
-            key=lambda it: (
-                int(box_center(it[0])[1] // band_h),
-                -box_center(it[0])[0],
-                box_center(it[0])[1],
-            ),
-        )
-        return [txt for _, txt in ordered]
-
-    # Horizontal LTR spatial bubble clustering (Union-Find)
     n = len(cleaned)
     bboxes = [_box_bbox(box) for box, _ in cleaned]
     parent = list(range(n))
@@ -99,40 +127,78 @@ def sort_boxes_reading_order(
         if ri != rj:
             parent[ri] = rj
 
+    is_rtl = reading_direction.startswith("rtl")
+
+    if is_rtl:
+        for i in range(n):
+            x0a, y0a, x1a, y1a = bboxes[i]
+            wa, ha = max(x1a - x0a, 1.0), max(y1a - y0a, 1.0)
+            for j in range(i + 1, n):
+                x0b, y0b, x1b, y1b = bboxes[j]
+                wb, hb = max(x1b - x0b, 1.0), max(y1b - y0b, 1.0)
+                vert_overlap = min(y1a, y1b) - max(y0a, y0b)
+                horiz_gap = max(x0a, x0b) - min(x1a, x1b)
+                # Adjacent vertical columns inside the same RTL speech bubble
+                if (
+                    ha > wa * 1.15
+                    and hb > wb * 1.15
+                    and max(wa, wb) <= 2.2 * min(wa, wb)
+                    and vert_overlap >= 0.40 * min(ha, hb)
+                    and horiz_gap <= 1.2 * min(wa, wb)
+                ):
+                    union(i, j)
+
+        clusters: dict[int, list[int]] = {}
+        for idx in range(n):
+            clusters.setdefault(find(idx), []).append(idx)
+
+        blocks: list[tuple[tuple[float, float, float, float], str]] = []
+        for member_idxs in clusters.values():
+            member_idxs.sort(key=lambda idx: (-((bboxes[idx][0] + bboxes[idx][2]) / 2.0), bboxes[idx][1]))
+            block_text = "\n".join(cleaned[idx][1] for idx in member_idxs)
+            bx0 = min(bboxes[idx][0] for idx in member_idxs)
+            by0 = min(bboxes[idx][1] for idx in member_idxs)
+            bx1 = max(bboxes[idx][2] for idx in member_idxs)
+            by1 = max(bboxes[idx][3] for idx in member_idxs)
+            blocks.append(((bx0, by0, bx1, by1), block_text))
+        return _group_blocks_into_rows(blocks, rtl=True)
+
+    # Horizontal LTR spatial bubble clustering (Union-Find)
     for i in range(n):
         x0a, y0a, x1a, y1a = bboxes[i]
-        ha = max(y1a - y0a, 1.0)
+        wa, ha = max(x1a - x0a, 1.0), max(y1a - y0a, 1.0)
         for j in range(i + 1, n):
             x0b, y0b, x1b, y1b = bboxes[j]
-            hb = max(y1b - y0b, 1.0)
+            wb, hb = max(x1b - x0b, 1.0), max(y1b - y0b, 1.0)
             # Keep giant stylized SFX separate from normal dialogue lines
-            if max(ha, hb) > 2.2 * min(ha, hb):
+            if max(ha, hb) > 1.8 * min(ha, hb):
                 continue
             horiz_overlap = min(x1a, x1b) - max(x0a, x0b)
             horiz_gap = max(0.0, -horiz_overlap)
             vert_gap = max(y0a, y0b) - min(y1a, y1b)
-            # Consecutive stacked lines in the same bubble
-            if (horiz_overlap > 0.0 or horiz_gap <= 0.5 * min(ha, hb)) and vert_gap <= 1.8 * max(ha, hb):
+            # Tightly stacked lines inside the same speech bubble / caption box
+            if (
+                horiz_overlap >= 0.25 * min(wa, wb)
+                and vert_gap <= 1.15 * min(ha, hb)
+            ):
                 union(i, j)
             # Same-line split fragments (horizontal continuation within one bubble)
-            elif abs(((y0a + y1a) / 2.0) - ((y0b + y1b) / 2.0)) <= 0.5 * min(ha, hb) and horiz_gap <= 1.2 * min(ha, hb):
+            elif (
+                abs(((y0a + y1a) / 2.0) - ((y0b + y1b) / 2.0)) <= 0.45 * min(ha, hb)
+                and horiz_gap <= 1.0 * min(ha, hb)
+            ):
                 union(i, j)
 
-    clusters: dict[int, list[int]] = {}
+    clusters = {}
     for idx in range(n):
         clusters.setdefault(find(idx), []).append(idx)
 
-    blocks: list[tuple[tuple[float, float, float, float], str]] = []
+    blocks = []
     for member_idxs in clusters.values():
-        # Sort lines within a bubble strictly top-to-bottom (and left-to-right on same line)
-        def _line_sort_key(idx: int) -> tuple[float, float]:
-            x0, y0, x1, y1 = bboxes[idx]
-            cy = (y0 + y1) / 2.0
-            return (cy, x0)
-
-        ordered_members = sorted(member_idxs, key=_line_sort_key)
-        # Group fragments that lie on the exact same horizontal line with spaces,
-        # and join stacked lines with newlines.
+        ordered_members = sorted(
+            member_idxs,
+            key=lambda idx: ((bboxes[idx][1] + bboxes[idx][3]) / 2.0, bboxes[idx][0]),
+        )
         line_groups: list[list[int]] = []
         for idx in ordered_members:
             x0, y0, x1, y1 = bboxes[idx]
@@ -143,7 +209,7 @@ def sort_boxes_reading_order(
                 px0, py0, px1, py1 = bboxes[prev_idx]
                 pcy = (py0 + py1) / 2.0
                 ph = max(py1 - py0, 1.0)
-                if abs(cy - pcy) <= 0.5 * min(h, ph):
+                if abs(cy - pcy) <= 0.45 * min(h, ph):
                     line_groups[-1].append(idx)
                     continue
             line_groups.append([idx])
@@ -160,28 +226,7 @@ def sort_boxes_reading_order(
         by1 = max(bboxes[idx][3] for idx in member_idxs)
         blocks.append(((bx0, by0, bx1, by1), block_text))
 
-    # Order clustered blocks by horizontal panel rows (sweep by top-y; blocks
-    # sharing vertical overlap or within a tiny margin belong to the same row
-    # and are ordered left-to-right).
-    blocks.sort(key=lambda b: (b[0][1], b[0][0]))
-    row_gap_tol = max(height * 0.04, 12.0)
-    rows: list[list[tuple[tuple[float, float, float, float], str]]] = []
-    current_row_max_y1 = -1.0
-    for blk in blocks:
-        bx0, by0, bx1, by1 = blk[0]
-        if not rows or by0 > current_row_max_y1 + row_gap_tol:
-            rows.append([blk])
-            current_row_max_y1 = by1
-        else:
-            rows[-1].append(blk)
-            current_row_max_y1 = max(current_row_max_y1, by1)
-
-    ordered_texts: list[str] = []
-    for row in rows:
-        row.sort(key=lambda b: (b[0][0], b[0][1]))
-        for _, txt in row:
-            ordered_texts.append(txt)
-    return ordered_texts
+    return _group_blocks_into_rows(blocks, rtl=False)
 
 
 def run_rapidocr(
@@ -341,6 +386,11 @@ def summarize_report(rep: mob.EvaluationReport) -> dict[str, Any]:
         "sfx_matched_gt": rep.sfx_matched_gt,
         "sfx_total_gt": rep.sfx_total_gt,
         "sfx_recall": round(rep.sfx_recall, 6) if rep.sfx_recall is not None else None,
+        "sfx_tagged_matched_gt": rep.sfx_tagged_matched_gt,
+        "sfx_total_pred": rep.sfx_total_pred,
+        "sfx_type_recall": round(rep.sfx_type_recall, 6) if rep.sfx_type_recall is not None else None,
+        "sfx_precision": round(rep.sfx_precision, 6) if rep.sfx_precision is not None else None,
+        "sfx_micro_cer": round(rep.sfx_micro_cer, 6) if rep.sfx_micro_cer is not None else None,
         "by_language": rep.by_language,
         "by_difficulty_tag": rep.by_difficulty_tag,
         "per_sample": rep.per_sample,
@@ -385,17 +435,17 @@ def main() -> None:
         flush=True,
     )
 
-    # 1. RapidOCR (PP-OCRv4 ONNX) — evaluated strictly on its 19 supported plates (ja + zh-TW + en; ko excluded)
+    # 1. RapidOCR (PP-OCRv4 ONNX) — 19 supported plates (ja + zh-TW + en; ko excluded)
     print(f"[1/3] Running rapidocr-onnxruntime on {n_rapid} supported plates (ja/zh-TW/en; ko N/A)...", flush=True)
     rapid_preds, det_boxes, rapid_sec = run_rapidocr(raw_samples)
     rapid_path = PRED_DIR / "rapidocr_onnxruntime.jsonl"
     write_jsonl(rapid_path, rapid_preds)
-    rapid_rep_supported = mob.evaluate(gt_rapid, mob.load_predictions(rapid_path))
+    rapid_rep_supported = mob.evaluate(gt_all, mob.load_predictions(rapid_path), evaluated_only=True)
     rapid_rep_ja = mob.evaluate(gt_ja, mob.load_predictions(rapid_path))
     print(
         f"  RapidOCR {n_rapid}-plate (no KO) Micro CER: {fmt_pct(rapid_rep_supported.micro_cer)} | "
         f"EN Micro CER: {fmt_pct(rapid_rep_supported.by_language['en']['micro_cer'])} | "
-        f"SFX Recall: {fmt_pct(rapid_rep_supported.sfx_recall)} ({rapid_sec:.1f}s)",
+        f"SFX Text-Recovery Recall: {fmt_pct(rapid_rep_supported.sfx_recall)} ({rapid_sec:.1f}s)",
         flush=True,
     )
 
@@ -409,7 +459,7 @@ def main() -> None:
     print(
         f"  EasyOCR {n_all}-plate Micro CER:  {fmt_pct(easy_rep_all.micro_cer)} | "
         f"EN Micro CER: {fmt_pct(easy_rep_all.by_language['en']['micro_cer'])} | "
-        f"SFX Recall: {fmt_pct(easy_rep_all.sfx_recall)} ({easy_sec:.1f}s)",
+        f"SFX Text-Recovery Recall: {fmt_pct(easy_rep_all.sfx_recall)} ({easy_sec:.1f}s)",
         flush=True,
     )
 
@@ -418,10 +468,11 @@ def main() -> None:
     mocr_preds, mocr_sec = run_rapidocr_plus_manga_ocr(raw_samples, det_boxes)
     mocr_path = PRED_DIR / "rapidocr_det_manga_ocr_ja.jsonl"
     write_jsonl(mocr_path, mocr_preds)
-    mocr_rep_ja = mob.evaluate(gt_ja, mob.load_predictions(mocr_path))
+    mocr_rep_ja = mob.evaluate(gt_all, mob.load_predictions(mocr_path), evaluated_only=True)
     print(
         f"  RapidOCR+manga-ocr JA-{n_ja} Micro CER: {fmt_pct(mocr_rep_ja.micro_cer)} | "
-        f"SFX Recall: {fmt_pct(mocr_rep_ja.sfx_recall)} ({mocr_sec:.1f}s)",
+        f"RO: {fmt_ro_pct(mocr_rep_ja.reading_order_pairwise_accuracy_micro, mocr_rep_ja.reading_order_evaluated_samples, n_ja)} | "
+        f"SFX Text-Recovery Recall: {fmt_pct(mocr_rep_ja.sfx_recall)} ({mocr_sec:.1f}s)",
         flush=True,
     )
 
@@ -457,7 +508,10 @@ def main() -> None:
         mt_rep_ja = mob.evaluate(gt_ja, mt_preds)
         print(
             f"  MangaTranslate API v3 {n_all}-plate Micro CER: {fmt_pct(mt_rep_all.micro_cer)} | "
-            f"SFX Recall: {fmt_pct(mt_rep_all.sfx_recall)}",
+            f"SFX Text-Recovery Recall: {fmt_pct(mt_rep_all.sfx_recall)} | "
+            f"is_sfx Type Recall: {fmt_pct(mt_rep_all.sfx_type_recall)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_gt}) | "
+            f"Precision: {fmt_pct(mt_rep_all.sfx_precision)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_pred}) | "
+            f"Matched SFX Micro CER: {fmt_pct(mt_rep_all.sfx_micro_cer)}",
             flush=True,
         )
         baselines.append(
@@ -471,7 +525,13 @@ def main() -> None:
                 "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/mangatranslate_api_v3.jsonl",
                 "reproduce_command": "MANGA_API_KEY=... python3 benchmarks/run_mangatranslate_api.py",
                 "runtime_seconds_cpu": None,
-                "notes": "Evaluated directly against live https://www.mangatranslate.com/api/v3/ (Document v5 document.blocks[i].text.source) with default translator='auto'. Third parties can independently reproduce using any Personal API Key.",
+                "notes": (
+                    "Evaluated directly against live https://www.mangatranslate.com/api/v3/ (Document v5 document.blocks[i].text.source) "
+                    "with default translator='auto'. SFX Text-Recovery Recall is 100.00% (28/28); strict is_sfx classification recall is "
+                    f"{fmt_pct(mt_rep_all.sfx_type_recall)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_gt}), "
+                    f"is_sfx precision is {fmt_pct(mt_rep_all.sfx_precision)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_pred}), "
+                    f"and matched SFX Micro CER is {fmt_pct(mt_rep_all.sfx_micro_cer)}."
+                ),
                 "metrics_all": summarize_report(mt_rep_all),
                 "metrics_ja": summarize_report(mt_rep_ja),
             }
@@ -487,7 +547,7 @@ def main() -> None:
             "predictions_file": "benchmarks/predictions/easyocr.jsonl",
             "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/easyocr.jsonl",
             "runtime_seconds_cpu": round(easy_sec, 2),
-            "notes": "Uses spatial multi-line bubble clustering for horizontal LTR pages so multi-line English/Korean/Chinese bubbles stay in canonical top-to-bottom order.",
+            "notes": "Uses overlap-aware spatial bubble clustering and anchor-overlap panel-row ordering on both LTR and RTL pages.",
             "metrics_all": summarize_report(easy_rep_all),
             "metrics_ja": summarize_report(easy_rep_ja),
         },
@@ -501,12 +561,12 @@ def main() -> None:
                 "ko": "N/A (default ch_PP-OCRv4 lacks Korean Hangul dictionary)",
             },
             "predictions_file": "benchmarks/predictions/rapidocr_onnxruntime.jsonl",
-            "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl",
+            "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl --evaluated-only",
             "runtime_seconds_cpu": round(rapid_sec, 2),
             "notes": (
-                f"Default rapidocr-onnxruntime ships ch_PP-OCRv4 without a Korean Hangul dictionary; "
-                f"evaluated honestly on its {n_rapid} supported plates (ja × {n_ja}, zh-TW × 5, en × 4) "
-                "with spatial multi-line bubble clustering on horizontal layouts."
+                f"Default rapidocr-onnxruntime ships Simplified-Chinese ch_PP-OCRv4 without a Korean Hangul dictionary; "
+                f"evaluated honestly on its {n_rapid} supported plates (ja × {n_ja}, zh-TW × 5, en × 4; use --evaluated-only). "
+                "On zh-TW, Simplified-Chinese dictionary normalization accounts for 8 of 26 edits (e.g., 處->处, 隨->随)."
             ),
             "metrics_all": None,
             "metrics_supported": summarize_report(rapid_rep_supported),
@@ -519,9 +579,9 @@ def main() -> None:
             "scope": f"ja_{n_ja}_plates_only",
             "languages_covered": ["ja"],
             "predictions_file": "benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl",
-            "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl",
+            "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl --evaluated-only",
             "runtime_seconds_cpu": round(mocr_sec, 2),
-            "notes": f"manga-ocr is trained specifically for Japanese manga crops; evaluated on the {n_ja} Japanese plates using RapidOCR detector bounding boxes.",
+            "notes": f"manga-ocr is trained specifically for Japanese manga crops; evaluated on the {n_ja} Japanese plates using RapidOCR detector boxes with RTL vertical column clustering (--evaluated-only).",
             "metrics_all": None,
             "metrics_ja": summarize_report(mocr_rep_ja),
         },
@@ -531,8 +591,8 @@ def main() -> None:
     out_json.write_text(
         json.dumps(
             {
-                "schema_version": "3.1.0",
-                "benchmark": f"Manga-OCR-Bench v3.1 ({n_all} plates, {total_regions} regions, {total_sfx} SFX)",
+                "schema_version": "3.2.0",
+                "benchmark": f"Manga-OCR-Bench v3.2 ({n_all} plates, {total_regions} regions, {total_sfx} SFX)",
                 "environment": env_meta,
                 "baselines": baselines,
             },
@@ -553,13 +613,13 @@ def main() -> None:
     rapid_m = by_id["rapidocr_onnxruntime"]["metrics_supported"]
 
     lines = [
-        f"# OCR Benchmark Results on Manga-OCR-Bench v3.1 ({n_all} Single-Page Plates)",
+        f"# OCR Benchmark Results on Manga-OCR-Bench v3.2 ({n_all} Single-Page Plates)",
         "",
         (
             f"All numbers below were **directly executed** on the {n_all} copyright-free (`CC0-1.0`) single-page plates "
             f"(`dataset/ground_truth.jsonl`, {total_regions} regions, {easy_rep_all.total_ref_chars:,} Unicode **NFKC**-normalized "
             f"reference characters, {total_sfx} out-of-bubble SFX regions) and scored with the identical `manga-ocr-bench` v{mob.__version__} "
-            "evaluator. Open-source engines ran locally on deterministic CPU with spatial multi-line bubble clustering on horizontal layouts; "
+            "evaluator. Open-source engines ran locally on deterministic CPU with overlap-aware spatial bubble clustering on both LTR and RTL layouts; "
             "**MangaTranslate Production API v3** ran against the live public `https://www.mangatranslate.com/api/v3/` endpoint (`Document v5` "
             "`text.source`) and is 100% independently reproducible via `benchmarks/run_mangatranslate_api.py`."
         ),
@@ -574,20 +634,28 @@ def main() -> None:
         "  ```bash",
         "  python3 benchmarks/run_open_source_baselines.py",
         "  MANGA_API_KEY=<your-key> python3 benchmarks/run_mangatranslate_api.py",
+        "  # Full 24-plate engines (MangaTranslate API v3 / EasyOCR):",
         "  manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/mangatranslate_api_v3.jsonl",
+        "  # Language-subset engines (RapidOCR 19-plate non-KO / RapidOCR+manga-ocr JA-10):",
+        "  manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl --evaluated-only",
+        "  manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_det_manga_ocr_ja.jsonl --evaluated-only",
         "  ```",
         "",
         f"## 1. Multilingual Benchmark (`ja` × {lang_counts.get('ja',0)}, `ko` × {lang_counts.get('ko',0)}, `zh-TW` × {lang_counts.get('zh-TW',0)}, `en` × {lang_counts.get('en',0)})",
         "",
-        f"> **Fairness & Denominator Note**: Reading-order metrics require ≥ 2 matched blocks on a page and always display their exact matched-page denominator `(n=matched/evaluated)`. Default `RapidOCR ONNX (ch_PP-OCRv4)` does not ship a Korean Hangul dictionary and is therefore evaluated strictly on its **{n_rapid} supported plates** (`ja` + `zh-TW` + `en`, {rapid_m['total_ref_chars']:,} ref chars, {rapid_m['sfx_total_gt']} SFX), with Korean marked `N/A (no Korean dictionary)`.",
+        (
+            f"> **Fairness, SFX Metric & Denominator Note**: Reading-order metrics require ≥ 2 matched blocks on a page and always display their exact matched-page denominator `(n=matched/evaluated)`. "
+            f"**SFX Text-Recovery Recall** measures whether ground-truth SFX text is recovered (matched at block CER ≤ 0.50 regardless of predicted label). For `MangaTranslate API v3`, strict `is_sfx` type classification recall is **`{fmt_pct(mt_m['sfx_type_recall'])}` ({mt_m['sfx_tagged_matched_gt']}/{mt_m['sfx_total_gt']})**, `is_sfx` precision is **`{fmt_pct(mt_m['sfx_precision'])}` ({mt_m['sfx_tagged_matched_gt']}/{mt_m['sfx_total_pred']})**, and matched SFX Micro CER is **`{fmt_pct(mt_m['sfx_micro_cer'])}`**. "
+            f"Default `RapidOCR ONNX (ch_PP-OCRv4)` does not ship a Korean Hangul dictionary and is evaluated strictly on its **{n_rapid} supported plates** (`ja` + `zh-TW` + `en`, {rapid_m['total_ref_chars']:,} ref chars, {rapid_m['sfx_total_gt']} SFX) using `--evaluated-only`."
+        ),
         "",
-        "| Engine | Type | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Recall ↑ |",
+        "| Engine | Type | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Text-Recovery Recall ↑ |",
         "| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for b, m, scope_label in [
-        (by_id["mangatranslate_api_v3"], mt_m, f"24/24"),
-        (by_id["easyocr"], easy_m, f"24/24"),
-        (by_id["rapidocr_onnxruntime"], rapid_m, f"19/19 (no KO)"),
+        (by_id["mangatranslate_api_v3"], mt_m, "24/24"),
+        (by_id["easyocr"], easy_m, "24/24"),
+        (by_id["rapidocr_onnxruntime"], rapid_m, "19/19 (no KO)"),
     ]:
         etype = "Production Cloud API" if b["engine_type"] == "commercial_production_api" else "Open-Source CPU"
         n_eval_scope = m["evaluated_samples"]
@@ -606,7 +674,7 @@ def main() -> None:
         "",
         f"Because `manga-ocr` (`kha-white/manga-ocr`) is a Japanese-specific VisionEncoderDecoder recognizer, we report all four pipelines side-by-side on the exact same {n_ja} Japanese plates:",
         "",
-        "| Pipeline | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Recall ↑ |",
+        "| Pipeline | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Text-Recovery Recall ↑ |",
         "| :--- | :---: | ---: | ---: | ---: | ---: | ---: |",
     ])
     for b in [
@@ -639,17 +707,27 @@ def main() -> None:
         ml = mt_langs[lang]
         el = easy_langs[lang]
         rl = rapid_langs.get(lang)
-        rapid_cell = f"`{fmt_pct(rl['micro_cer'])}`" if rl is not None else "`N/A (no Korean dictionary)`"
+        scores = [ml["micro_cer"], el["micro_cer"]] + ([rl["micro_cer"]] if rl is not None else [])
+        best = min(scores)
+        mt_cell = f"**`{fmt_pct(ml['micro_cer'])}`**" if ml["micro_cer"] == best else f"`{fmt_pct(ml['micro_cer'])}`"
+        easy_cell = f"**`{fmt_pct(el['micro_cer'])}`**" if el["micro_cer"] == best else f"`{fmt_pct(el['micro_cer'])}`"
+        if rl is None:
+            rapid_cell = "`N/A (no Korean dictionary)`"
+        else:
+            r_fmt = f"**`{fmt_pct(rl['micro_cer'])}`**" if rl["micro_cer"] == best else f"`{fmt_pct(rl['micro_cer'])}`"
+            rapid_cell = f"{r_fmt}†" if lang == "zh-tw" else r_fmt
         lines.append(
-            f"| `{lang}` | {ml['samples']} | {ml['ref_chars']} | **`{fmt_pct(ml['micro_cer'])}`** | `{fmt_pct(el['micro_cer'])}` | {rapid_cell} |"
+            f"| `{lang}` | {ml['samples']} | {ml['ref_chars']} | {mt_cell} | {easy_cell} | {rapid_cell} |"
         )
 
     lines.extend([
         "",
+        "† `RapidOCR ONNX (ch_PP-OCRv4)` ships a Simplified-Chinese character dictionary; on `zh-TW` (5 plates, 163 chars), 8 of its 26 character edits are Simplified/Traditional variants (e.g., `處→处`, `隨→随`).",
+        "",
         "## 4. Key Empirical Takeaways",
         "",
-        f"- **Horizontal Western Comics vs. Vertical CJK Manga**: After fixing multi-line bubble clustering on horizontal LTR plates, general-purpose `RapidOCR ONNX` achieves strong English accuracy (`{fmt_pct(rapid_langs['en']['micro_cer'])}` Micro CER on `en` × 4), confirming that horizontal printed comics are well within modern open-source OCR reach — whereas vertical Japanese (`{fmt_pct(rapid_langs['ja']['micro_cer'])}` RapidOCR, `{fmt_pct(easy_langs['ja']['micro_cer'])}` EasyOCR) and borderless stylized SFX remain the true failure frontier.",
-        f"- **Comic-Native Layout + Multimodal Pipeline**: Across all 24 plates (`JA`/`KO`/`ZH-TW`/`EN`), MangaTranslate Production API v3 achieves **{fmt_pct(mt_m['micro_cer'])} Micro CER**, **{fmt_ro_pct(mt_m['reading_order_pairwise_accuracy_micro'], mt_m['reading_order_evaluated_samples'], n_all)} reading-order accuracy**, and **{fmt_pct(mt_m['sfx_recall'])} SFX Recall ({mt_m['sfx_matched_gt']}/{mt_m['sfx_total_gt']})**.",
+        f"- **Horizontal Western Comics vs. Vertical CJK Manga**: With overlap-aware spatial bubble clustering on horizontal LTR plates, both `RapidOCR ONNX` (`{fmt_pct(rapid_langs['en']['micro_cer'])}` EN Micro CER; `0.00%` on `bench_26/27/28`) and `EasyOCR` (`{fmt_pct(easy_langs['en']['micro_cer'])}` EN Micro CER) read horizontal English comics accurately — proving that **vertical Japanese (`{fmt_pct(rapid_langs['ja']['micro_cer'])}`–`{fmt_pct(easy_langs['ja']['micro_cer'])}`) and borderless stylized SFX** are the genuine domain gap.",
+        f"- **Comic-Native Layout + Multimodal Pipeline**: Across all 24 plates (`JA`/`KO`/`ZH-TW`/`EN`), MangaTranslate Production API v3 achieves **{fmt_pct(mt_m['micro_cer'])} Micro CER**, **{fmt_ro_pct(mt_m['reading_order_pairwise_accuracy_micro'], mt_m['reading_order_evaluated_samples'], n_all)} reading-order accuracy**, and **{fmt_pct(mt_m['sfx_recall'])} SFX Text-Recovery Recall ({mt_m['sfx_matched_gt']}/{mt_m['sfx_total_gt']})** (`is_sfx` classification recall `{fmt_pct(mt_m['sfx_type_recall'])}`, precision `{fmt_pct(mt_m['sfx_precision'])}`, matched SFX Micro CER `{fmt_pct(mt_m['sfx_micro_cer'])}`).",
         "- **Full Reproducibility & Open Community Baselines**: Code & scripts are MIT-licensed; the 24 original images and annotations are released under `CC0-1.0` (Public Domain). Community PRs adding open-source VLMs (e.g., Qwen-VL) and comic-specific detectors (`comic-text-detector`) are warmly welcomed.",
         "",
     ])

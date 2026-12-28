@@ -118,6 +118,9 @@ class EvaluationReport:
     by_difficulty_tag: dict[str, dict[str, Any]] = field(default_factory=dict)
     by_language: dict[str, dict[str, Any]] = field(default_factory=dict)
     per_sample: list[dict[str, Any]] = field(default_factory=list)
+    sfx_tagged_matched_gt: int = 0
+    sfx_total_pred: int = 0
+    sfx_type_recall: float | None = None
 
 
 def normalize_text(
@@ -416,9 +419,16 @@ def evaluate(
     strip_whitespace: bool = True,
     strip_punctuation: bool = False,
     match_cer_threshold: float = 0.5,
+    evaluated_only: bool = False,
 ) -> EvaluationReport:
     """Evaluate predictions against ground-truth samples and produce a full report."""
+    active_gt = (
+        [gt for gt in gt_samples if gt.sample_id in predictions]
+        if evaluated_only
+        else gt_samples
+    )
     per_sample_objs: list[SampleMetrics] = []
+    raw_cers: list[float] = []
     missing_preds: list[str] = []
 
     total_ed = 0
@@ -438,7 +448,7 @@ def evaluate(
     tag_buckets: dict[str, dict[str, Any]] = {}
     lang_buckets: dict[str, dict[str, Any]] = {}
 
-    for gt in gt_samples:
+    for gt in active_gt:
         pred = predictions.get(gt.sample_id)
         if pred is None:
             missing_preds.append(gt.sample_id)
@@ -460,6 +470,7 @@ def evaluate(
             strip_punctuation=strip_punctuation,
         )
         ed, rlen, cer = compute_cer(ref_full, hyp_full)
+        raw_cers.append(cer)
         total_ed += ed
         total_ref += rlen
 
@@ -574,8 +585,8 @@ def evaluate(
 
     micro_cer = round(total_ed / total_ref, 6) if total_ref > 0 else None
     macro_cer = (
-        round(sum(s.cer for s in per_sample_objs) / len(per_sample_objs), 6)
-        if per_sample_objs
+        round(sum(raw_cers) / len(raw_cers), 6)
+        if raw_cers
         else None
     )
     ro_pairwise_micro = (
@@ -583,6 +594,11 @@ def evaluate(
     )
     ro_tau_macro = round(sum(ro_taus) / len(ro_taus), 6) if ro_taus else None
     sfx_recall = round(sfx_matched_gt / sfx_total_gt, 6) if sfx_total_gt > 0 else None
+    sfx_type_recall = (
+        round(sfx_matched_pred_tagged / sfx_total_gt, 6)
+        if any_pred_sfx_annotated and sfx_total_gt > 0
+        else None
+    )
     sfx_precision = (
         round(sfx_matched_pred_tagged / sfx_total_pred, 6)
         if any_pred_sfx_annotated and sfx_total_pred > 0
@@ -591,8 +607,8 @@ def evaluate(
     sfx_micro_cer = round(sfx_ed_sum / sfx_ref_sum, 6) if sfx_ref_sum > 0 else None
 
     return EvaluationReport(
-        dataset_samples=len(gt_samples),
-        evaluated_samples=len(gt_samples) - len(missing_preds),
+        dataset_samples=len(active_gt),
+        evaluated_samples=len(active_gt) - len(missing_preds),
         missing_predictions=missing_preds,
         normalization={
             "unicode_form": unicode_form,
@@ -615,6 +631,9 @@ def evaluate(
         by_difficulty_tag=_finalize_buckets(tag_buckets),
         by_language=_finalize_buckets(lang_buckets),
         per_sample=[s.__dict__ for s in per_sample_objs],
+        sfx_tagged_matched_gt=sfx_matched_pred_tagged,
+        sfx_total_pred=sfx_total_pred,
+        sfx_type_recall=sfx_type_recall,
     )
 
 
@@ -679,6 +698,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--keep-whitespace", action="store_true", help="Keep collapsed spaces instead of stripping whitespace")
     p.add_argument("--strip-punctuation", action="store_true", help="Strip Unicode punctuation before CER")
     p.add_argument("--match-cer-threshold", type=float, default=0.5, help="Max block CER for 1-to-1 alignment")
+    p.add_argument(
+        "--evaluated-only",
+        action="store_true",
+        help="Score only ground-truth samples present in --predictions (for language-subset baselines).",
+    )
     p.add_argument("--report-json", type=Path, default=None, help="Optional path to write JSON report")
     p.add_argument("--report-md", type=Path, default=None, help="Optional path to write Markdown report")
     return p
@@ -709,6 +733,7 @@ def main(argv: list[str] | None = None) -> int:
         strip_whitespace=not args.keep_whitespace,
         strip_punctuation=args.strip_punctuation,
         match_cer_threshold=args.match_cer_threshold,
+        evaluated_only=args.evaluated_only,
     )
     md = format_markdown_report(report)
     print(md)

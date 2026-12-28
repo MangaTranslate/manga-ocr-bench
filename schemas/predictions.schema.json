@@ -3,9 +3,25 @@
   "$id": "https://github.com/MangaTranslate/manga-ocr-bench/schemas/predictions.schema.json",
   "title": "Manga-OCR-Bench Prediction Record",
   "type": "object",
-  "required": ["sample_id", "blocks"],
+  "required": ["sample_id"],
   "properties": {
     "sample_id": { "type": "string", "minLength": 1 },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "order": { "type": "integer", "minimum": 0 },
+          "reading_order": { "type": "integer", "minimum": 0 },
+          "kind": { "type": "string" },
+          "role": { "type": "string" },
+          "is_sfx": { "type": "boolean" },
+          "outside_bubble": { "type": "boolean" },
+          "text": { "type": "string" }
+        }
+      }
+    },
     "blocks": {
       "type": "array",
       "items": {
@@ -13,11 +29,18 @@
         "required": ["text"],
         "properties": {
           "reading_order": { "type": "integer", "minimum": 0 },
+          "order": { "type": "integer", "minimum": 0 },
           "role": { "type": "string" },
+          "kind": { "type": "string" },
           "outside_bubble": { "type": "boolean" },
+          "is_sfx": { "type": "boolean" },
           "text": { "type": "string" }
         }
       }
     }
-  }
+  },
+  "oneOf": [
+    { "required": ["regions"] },
+    { "required": ["blocks"] }
+  ]
 }

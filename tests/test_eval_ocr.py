@@ -218,7 +218,7 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert mt_rep.reading_order_pairwise_accuracy_micro == pytest.approx(0.995327, abs=1e-5)
 
     prov = json.loads((repo_root / "dataset" / "provenance.json").read_text(encoding="utf-8"))
-    assert prov["version"] == "3.1.0"
+    assert prov["version"] == "3.2.0"
     assert prov["dataset_license"] == "CC0-1.0"
     assert prov["code_license"] == "MIT"
     assert prov["sample_count"] == 24
@@ -232,12 +232,11 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     ]
     assert all(row.get("license") == "CC0-1.0" for row in gt_raw_rows)
 
-    # RapidOCR is evaluated strictly on its 19 dictionary-supported non-Korean plates
-    gt_rapid = [s for s in gt if s.language != "ko"]
-    assert len(gt_rapid) == 19
+    # RapidOCR is evaluated strictly on its 19 dictionary-supported non-Korean plates (--evaluated-only)
     rapid_preds = eo.load_predictions(rapid_path)
     assert len(rapid_preds) == 19
-    rapid_rep = eo.evaluate(gt_rapid, rapid_preds)
+    rapid_rep = eo.evaluate(gt, rapid_preds, evaluated_only=True)
+    assert rapid_rep.dataset_samples == 19
     assert rapid_rep.evaluated_samples == 19
     assert rapid_rep.total_ref_chars == 1058
     # Multi-line bubble clustering yields 0.00% CER on bench_26, bench_27, bench_28
@@ -249,18 +248,90 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     ):
         assert rapid_by_sid[en_sid]["edit_distance"] == 0
         assert rapid_by_sid[en_sid]["cer"] == 0.0
+    assert rapid_rep.by_language["en"]["micro_cer"] <= 0.04
 
     easy_rep = eo.evaluate(gt, eo.load_predictions(easy_path))
     assert easy_rep.evaluated_samples == 24
     assert easy_rep.total_ref_chars == 1280
-    gt_ja = [s for s in gt if s.language == "ja"]
-    assert len(gt_ja) == 10
-    mocr_rep = eo.evaluate(gt_ja, eo.load_predictions(mocr_path))
+    easy_by_sid = {ps["sample_id"]: ps for ps in easy_rep.per_sample}
+    assert easy_by_sid["hard_12_en_western_comic_curved_sfx"]["cer"] <= 0.15
+    assert easy_by_sid["hard_09_kr_webtoon_gradient_sfx"]["cer"] <= 0.20
+    assert easy_rep.by_language["en"]["micro_cer"] <= 0.10
+
+    mocr_rep = eo.evaluate(gt, eo.load_predictions(mocr_path), evaluated_only=True)
+    assert mocr_rep.dataset_samples == 10
     assert mocr_rep.evaluated_samples == 10
     assert mocr_rep.total_ref_chars == 445
+    assert mocr_rep.reading_order_evaluated_samples == 10
+    assert mocr_rep.reading_order_pairwise_accuracy_micro == 1.0
+    mocr_by_sid = {ps["sample_id"]: ps for ps in mocr_rep.per_sample}
+    assert mocr_by_sid["bench_01_shadow_temple_sfx"]["reading_order_pairwise_accuracy"] == 1.0
+
+    # Strict is_sfx type recall & precision on MangaTranslate API v3
+    assert mt_rep.sfx_tagged_matched_gt == 21
+    assert mt_rep.sfx_total_pred == 25
+    assert mt_rep.sfx_type_recall == pytest.approx(0.75)
+    assert mt_rep.sfx_precision == pytest.approx(0.84)
 
 
-def test_sort_boxes_reading_order_clusters_multiline_english_bubbles() -> None:
+def test_all_prediction_files_conform_to_predictions_schema() -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    schema = json.loads((repo_root / "schemas" / "predictions.schema.json").read_text(encoding="utf-8"))
+    assert "oneOf" in schema
+    assert {"required": ["regions"]} in schema["oneOf"]
+    assert {"required": ["blocks"]} in schema["oneOf"]
+
+    pred_files = [
+        repo_root / "benchmarks" / "predictions" / "mangatranslate_api_v3.jsonl",
+        repo_root / "benchmarks" / "predictions" / "easyocr.jsonl",
+        repo_root / "benchmarks" / "predictions" / "rapidocr_onnxruntime.jsonl",
+        repo_root / "benchmarks" / "predictions" / "rapidocr_det_manga_ocr_ja.jsonl",
+    ]
+    for pf in pred_files:
+        rows = [json.loads(line) for line in pf.read_text(encoding="utf-8").splitlines() if line.strip()]
+        assert rows, f"{pf.name} is empty"
+        for row in rows:
+            assert isinstance(row.get("sample_id"), str) and row["sample_id"]
+            has_regions = "regions" in row
+            has_blocks = "blocks" in row
+            assert has_regions ^ has_blocks, f"{pf.name}: expected exactly one of regions/blocks"
+            items = row["regions"] if has_regions else row["blocks"]
+            assert isinstance(items, list)
+            for item in items:
+                assert isinstance(item, dict)
+                assert isinstance(item.get("text"), str)
+                if "order" in item:
+                    assert isinstance(item["order"], int) and item["order"] >= 0
+                if "is_sfx" in item:
+                    assert isinstance(item["is_sfx"], bool)
+                if "kind" in item:
+                    assert isinstance(item["kind"], str)
+
+
+def test_cli_evaluated_only_flag_for_subset_predictions(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    gt_path = repo_root / "dataset" / "ground_truth.jsonl"
+    rapid_path = repo_root / "benchmarks" / "predictions" / "rapidocr_onnxruntime.jsonl"
+    out_json = tmp_path / "rapid_eval_only.json"
+    rc = eo.main(
+        [
+            "--ground-truth",
+            str(gt_path),
+            "--predictions",
+            str(rapid_path),
+            "--evaluated-only",
+            "--report-json",
+            str(out_json),
+        ]
+    )
+    assert rc == 0
+    rep = json.loads(out_json.read_text(encoding="utf-8"))
+    assert rep["dataset_samples"] == 19
+    assert rep["evaluated_samples"] == 19
+    assert rep["missing_predictions"] == []
+
+
+def test_sort_boxes_reading_order_clusters_ltr_and_rtl_bubbles() -> None:
     import importlib.util
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -270,21 +341,39 @@ def test_sort_boxes_reading_order_clusters_multiline_english_bubbles() -> None:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    # Regression for English multi-line bubble inversion (wider top line, narrower bottom line)
-    items = [
+    # 1. LTR: multi-line English bubbles stay grouped; distant SFX do not merge across panels
+    items_ltr = [
         ([[82, 77], [256, 77], [256, 103], [82, 103]], "THE RAIN NEVER"),
         ([[83, 101], [236, 101], [236, 124], [83, 124]], "WASHES AWAY"),
         ([[83, 124], [204, 124], [204, 147], [83, 147]], "THE TRUTH."),
-        ([[353, 803], [524, 803], [524, 917], [353, 917]], "KRACK!"),
+        ([[143, 146], [518, 146], [518, 319], [143, 319]], "WHOOSH!"),
+        ([[53, 502], [388, 502], [388, 634], [53, 634]], "KRAKOOM!"),
         ([[562, 791], [679, 791], [679, 820], [562, 820]], "CHECK THE"),
         ([[573, 816], [669, 816], [669, 840], [573, 840]], "HARBOR"),
         ([[573, 839], [667, 839], [667, 860], [573, 860]], "LOCKER!"),
     ]
-    ordered = mod.sort_boxes_reading_order(items, "ltr_top_to_bottom", 864, 1152)
-    assert ordered == [
+    ordered_ltr = mod.sort_boxes_reading_order(items_ltr, "ltr_top_to_bottom", 864, 1152)
+    assert ordered_ltr == [
         "THE RAIN NEVER\nWASHES AWAY\nTHE TRUTH.",
-        "KRACK!",
+        "WHOOSH!",
+        "KRAKOOM!",
         "CHECK THE\nHARBOR\nLOCKER!",
+    ]
+
+    # 2. RTL: vertical Japanese columns in the same bubble merge right-to-left without height/3 split
+    items_rtl = [
+        ([[659, 96], [696, 96], [696, 254], [659, 254]], "覚悟しろ！"),
+        ([[162, 693], [193, 693], [193, 827], [162, 827]], "この一撃で"),
+        ([[131, 694], [161, 694], [161, 846], [131, 846]], "終わらせる！"),
+        ([[713, 883], [743, 883], [743, 978], [713, 978]], "まさか…"),
+        ([[685, 883], [717, 883], [717, 964], [685, 964]], "封印が"),
+        ([[658, 882], [692, 882], [692, 1027], [658, 1027]], "解けたのか！？"),
+    ]
+    ordered_rtl = mod.sort_boxes_reading_order(items_rtl, "rtl_vertical", 864, 1152)
+    assert ordered_rtl == [
+        "覚悟しろ！",
+        "この一撃で\n終わらせる！",
+        "まさか…\n封印が\n解けたのか！？",
     ]
 
 
@@ -333,7 +422,7 @@ def test_package_public_api_and_cli_module_roundtrip() -> None:
     import manga_ocr_bench as mob
     from manga_ocr_bench import cli
 
-    assert isinstance(mob.__version__, str) and mob.__version__ == "3.1.0"
+    assert isinstance(mob.__version__, str) and mob.__version__ == "3.2.0"
     assert mob.compute_cer("漫画翻訳", "漫画翻訳") == (0, 4, 0.0)
     repo_root = Path(__file__).resolve().parent.parent
     gt_path = repo_root / "dataset" / "ground_truth.jsonl"

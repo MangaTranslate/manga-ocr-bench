@@ -6,7 +6,7 @@ authors:
   - name: "MangaTranslate.com Engineering (Ficory LLC)"
     email: "hello@mangatranslate.com"
     website: "https://www.mangatranslate.com/"
-version: "3.1.0"
+version: "3.2.0"
 date-released: "2026-12-28"
 license:
   - CC0-1.0
