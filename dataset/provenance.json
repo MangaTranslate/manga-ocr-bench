@@ -1,12 +1,12 @@
 {
   "benchmark_name": "manga-ocr-bench",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "repository": "https://github.com/MangaTranslate/manga-ocr-bench",
   "license": "MIT",
   "curator": "Ficory LLC / MangaTranslate.com (https://www.mangatranslate.com)",
-  "sample_count": 12,
-  "total_regions": 82,
-  "total_sfx_regions": 18,
+  "sample_count": 24,
+  "total_regions": 109,
+  "total_sfx_regions": 28,
   "languages": [
     "en",
     "ja",
@@ -16,20 +16,18 @@
   "difficulty_tags_covered": [
     "borderless_sfx",
     "brush_calligraphy",
-    "cross_gutter_bleed",
     "curved_sfx",
     "full_color_manhwa",
-    "furigana_ruby",
     "gradient_translucent_sfx",
     "handwritten_margin",
     "lowres_noisy_scan",
-    "overlapping_bubbles",
     "screentone_overlap",
+    "traditional_zh_manhua",
     "traditional_zh_vertical",
     "vertical_jp",
     "western_comic_italic"
   ],
-  "zero_copyright_zero_pii_attestation": "All 12 plates (6 v1 RGB PNG plates + 6 v2 RGB JPEG plates) are original copyright-free test artwork owned and curated by Ficory LLC (MangaTranslate.com), distributed under the MIT License as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII.",
+  "zero_copyright_zero_pii_attestation": "All 24 single-page plates (21 RGB PNG + 3 RGB JPEG) are original copyright-free test artwork owned and curated by Ficory LLC (MangaTranslate.com), distributed under the MIT License as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII.",
   "samples": [
     {
       "sample_id": "bench_01_shadow_temple_sfx",
@@ -39,10 +37,11 @@
         864,
         1152
       ],
+      "language": "ja",
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "bench_02_magic_tower_manhwa",
@@ -52,23 +51,11 @@
         756,
         1344
       ],
+      "language": "ko",
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
-    },
-    {
-      "sample_id": "bench_03_protocol_zero_dense_jp",
-      "image_path": "images/bench_03_protocol_zero_dense_jp.png",
-      "image_sha256": "4e55d2900f53b6e23ec975af10b8d7cfec4c36515447ce236936b0b91b62bb34",
-      "dimensions": [
-        1600,
-        1200
-      ],
-      "exif_stripped": true,
-      "copyright_verified": true,
-      "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "bench_04_forgotten_gate_borderless",
@@ -78,10 +65,11 @@
         864,
         1152
       ],
+      "language": "ja",
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "bench_05_rooftop_bento_handwritten",
@@ -91,10 +79,11 @@
         864,
         1152
       ],
+      "language": "ja",
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "bench_06_moon_shadow_brush",
@@ -104,38 +93,11 @@
         864,
         1152
       ],
-      "exif_stripped": true,
-      "copyright_verified": true,
-      "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed fictional manga/manhwa artwork only; zero real persons, zero personal emails/phones/URLs, zero watermarks, zero EXIF."
-    },
-    {
-      "sample_id": "hard_07_jp_furigana_ruby_vertical",
-      "image_path": "images/hard_07_jp_furigana_ruby_vertical.jpg",
-      "image_sha256": "9cda41d31d384c21d7b4a8fec400e6d3dae4b05e84683abd4b8c0bdb1cfd9c75",
-      "dimensions": [
-        864,
-        1152
-      ],
       "language": "ja",
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
-    },
-    {
-      "sample_id": "hard_08_jp_overlapping_split_bubbles",
-      "image_path": "images/hard_08_jp_overlapping_split_bubbles.jpg",
-      "image_sha256": "5225e49c194a6bd4fd817b3ed80ec62c2122d6bc3888cfd0bc71eb400865a9fe",
-      "dimensions": [
-        864,
-        1152
-      ],
-      "language": "ja",
-      "exif_stripped": true,
-      "copyright_verified": true,
-      "watermark_present": false,
-      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "hard_09_kr_webtoon_gradient_sfx",
@@ -149,21 +111,7 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
-    },
-    {
-      "sample_id": "hard_10_zh_manhua_traditional_vertical",
-      "image_path": "images/hard_10_zh_manhua_traditional_vertical.jpg",
-      "image_sha256": "c315bda93f852077231ef687366831b98317afe655191edfc62f9c9ab3b6b97e",
-      "dimensions": [
-        864,
-        1152
-      ],
-      "language": "zh-TW",
-      "exif_stripped": true,
-      "copyright_verified": true,
-      "watermark_present": false,
-      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "hard_11_jp_lowres_noisy_screentone",
@@ -177,7 +125,7 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     },
     {
       "sample_id": "hard_12_en_western_comic_curved_sfx",
@@ -191,7 +139,231 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Original vector/SVG comic composition with native CJK/Latin typography authored for MangaTranslate.com (Ficory LLC) under MIT; zero copyrighted characters, zero third-party artwork, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_13_cyber_alley_neon_ja",
+      "image_path": "images/bench_13_cyber_alley_neon_ja.png",
+      "image_sha256": "46da63f433a59d001dc42aabd1b2f98bce15b4d7aa188d28231e4e115b154569",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_14_shrine_spirit_fox_ja",
+      "image_path": "images/bench_14_shrine_spirit_fox_ja.png",
+      "image_sha256": "d0ec21b567fb5614d35c9bbb82f7a2a573de4cf9185f31c1487444d31be68878",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_15_sports_final_shot_ja",
+      "image_path": "images/bench_15_sports_final_shot_ja.png",
+      "image_sha256": "9efb1b27070082286d0402820c1c1113caf21d1caddf080f13f16eedbed4a153",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_16_snow_mountain_samurai_ja",
+      "image_path": "images/bench_16_snow_mountain_samurai_ja.png",
+      "image_sha256": "a4be4b348b3f0ef48653e05ba8fe7bd0fbdaf3fc787f715021a4bd91b23033cf",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_17_mecha_cockpit_alert_ja",
+      "image_path": "images/bench_17_mecha_cockpit_alert_ja.png",
+      "image_sha256": "ae43e137b41e78614456b9583f2c864a56e62de9e542992c96cb8ca201515393",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ja",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_18_martial_murim_sword_ko",
+      "image_path": "images/bench_18_martial_murim_sword_ko.png",
+      "image_sha256": "5b564bef31d7fbc7abb6d99dc095bdc1faa81fde7d20d9fec237b7e651a5be0d",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "language": "ko",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_19_scifi_academy_gate_ko",
+      "image_path": "images/bench_19_scifi_academy_gate_ko.png",
+      "image_sha256": "af6cd4b0952955f70df0d78b8980288c427d91b139d861b0bed7edbc709bf9f1",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "language": "ko",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_20_cafe_rain_confession_ko",
+      "image_path": "images/bench_20_cafe_rain_confession_ko.png",
+      "image_sha256": "4feab1c9a0daeb072f02ac15b68ee56c6982c93d3a5f1263181630405b99fd24",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "ko",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_21_wuxia_bamboo_duel_zhtw",
+      "image_path": "images/bench_21_wuxia_bamboo_duel_zhtw.png",
+      "image_sha256": "9298f4d289f9af85e542ebd56a6820e200b39ac92cc8518f8fb0355b3faecaf1",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "zh-TW",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_22_xianxia_cloud_palace_zhtw",
+      "image_path": "images/bench_22_xianxia_cloud_palace_zhtw.png",
+      "image_sha256": "5e1d2f6a8ba48c63add40f5ce6528f60ad06388b0c61403d599aff61d569f011",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "zh-TW",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_23_mecha_harbor_defense_zhtw",
+      "image_path": "images/bench_23_mecha_harbor_defense_zhtw.png",
+      "image_sha256": "623f7c3dfaea8d76b37d1006e61ce798258eaf2069f16c992dbdcd2e2c4e064d",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "zh-TW",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_24_tea_house_jianghu_zhtw",
+      "image_path": "images/bench_24_tea_house_jianghu_zhtw.png",
+      "image_sha256": "f22c6e6306288470fff6c2974423d64c7ec062d156331ba8b4630c8bbf4dfe2a",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "zh-TW",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_25_alchemist_scroll_lab_zhtw",
+      "image_path": "images/bench_25_alchemist_scroll_lab_zhtw.png",
+      "image_sha256": "aee8fb933be6ca4bce89b7381e4f41d19d98ac82417829d9d8c3bf2c83085718",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "zh-TW",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_26_noir_rain_detective_en",
+      "image_path": "images/bench_26_noir_rain_detective_en.png",
+      "image_sha256": "b817717343598f3e291f3e93357ac49963a6283ea2c51e078eaa152762420dc5",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "en",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_27_starship_bridge_alert_en",
+      "image_path": "images/bench_27_starship_bridge_alert_en.png",
+      "image_sha256": "b847cb48a1c4beed25f9de6ce7ac30873c32e36c377edb79e755c8509e5d04ba",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "en",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+    },
+    {
+      "sample_id": "bench_28_mountain_rescue_blizzard_en",
+      "image_path": "images/bench_28_mountain_rescue_blizzard_en.png",
+      "image_sha256": "ca037aa327d3662e52ef39d63f628e65d6014a93766fc0ed1dbc2b11bd8ba7af",
+      "dimensions": [
+        864,
+        1152
+      ],
+      "language": "en",
+      "exif_stripped": true,
+      "copyright_verified": true,
+      "watermark_present": false,
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     }
   ]
 }

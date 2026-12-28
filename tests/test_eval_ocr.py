@@ -177,48 +177,109 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
 
     assert eo.validate_dataset(gt_path) == []
     gt = eo.load_ground_truth(gt_path)
-    assert len(gt) == 12
-    assert sum(len(s.blocks) for s in gt) == 82
-    assert sum(sum(1 for b in s.blocks if b.is_sfx_or_outside) for s in gt) == 18
+    assert len(gt) == 24
+    assert sum(len(s.blocks) for s in gt) == 109
+    assert sum(sum(1 for b in s.blocks if b.is_sfx_or_outside) for s in gt) == 28
 
     # Oracle upper bound
     oracle_rep = eo.evaluate(gt, eo.load_predictions(gt_path))
-    assert oracle_rep.total_ref_chars == 1153
+    assert oracle_rep.total_ref_chars == 1280
     assert oracle_rep.micro_cer == 0.0
     assert oracle_rep.reading_order_pairwise_accuracy_micro == 1.0
     assert oracle_rep.reading_order_kendall_tau_macro == 1.0
     assert oracle_rep.sfx_recall == 1.0
 
-    # Synthetic bubble-only ablation (drops all 18 SFX regions -> 105 missing chars / 1153)
+    # Synthetic bubble-only ablation (drops all 28 SFX regions -> 141 missing chars / 1280)
     demo_rep = eo.evaluate(gt, eo.load_predictions(demo_path))
-    assert demo_rep.total_edit_distance == 105
-    assert demo_rep.total_ref_chars == 1153
+    assert demo_rep.evaluated_samples == 24
+    assert demo_rep.total_edit_distance == 141
+    assert demo_rep.total_ref_chars == 1280
     assert demo_rep.sfx_matched_gt == 0
-    assert demo_rep.sfx_total_gt == 18
+    assert demo_rep.sfx_total_gt == 28
     assert demo_rep.sfx_recall == 0.0
     assert demo_rep.sfx_precision is None
     assert demo_rep.sfx_micro_cer is None
 
-    # Measured open-source baseline prediction JSONLs re-score deterministically
+    # Measured 4-engine prediction JSONLs re-score deterministically
+    mt_path = repo_root / "benchmarks" / "predictions" / "mangatranslate_api_v3.jsonl"
     rapid_path = repo_root / "benchmarks" / "predictions" / "rapidocr_onnxruntime.jsonl"
     easy_path = repo_root / "benchmarks" / "predictions" / "easyocr.jsonl"
     mocr_path = repo_root / "benchmarks" / "predictions" / "rapidocr_det_manga_ocr_ja.jsonl"
-    assert rapid_path.exists() and easy_path.exists() and mocr_path.exists()
+    assert mt_path.exists() and rapid_path.exists() and easy_path.exists() and mocr_path.exists()
+
+    mt_rep = eo.evaluate(gt, eo.load_predictions(mt_path))
+    assert mt_rep.evaluated_samples == 24
+    assert mt_rep.total_ref_chars == 1280
+    assert mt_rep.total_edit_distance == 27
+    assert mt_rep.micro_cer == pytest.approx(round(27 / 1280, 6))
+    assert mt_rep.sfx_matched_gt == 28
+    assert mt_rep.sfx_total_gt == 28
+    assert mt_rep.sfx_recall == 1.0
+    assert mt_rep.reading_order_pairwise_accuracy_micro == pytest.approx(0.995327, abs=1e-5)
+
+    prov = json.loads((repo_root / "dataset" / "provenance.json").read_text(encoding="utf-8"))
+    assert prov["version"] == "3.0.0"
+    assert prov["sample_count"] == 24
+    assert len(prov["samples"]) == 24
+
     rapid_rep = eo.evaluate(gt, eo.load_predictions(rapid_path))
-    assert rapid_rep.evaluated_samples == 12
-    assert rapid_rep.total_ref_chars == 1153
+    assert rapid_rep.evaluated_samples == 24
+    assert rapid_rep.total_ref_chars == 1280
     easy_rep = eo.evaluate(gt, eo.load_predictions(easy_path))
-    assert easy_rep.evaluated_samples == 12
+    assert easy_rep.evaluated_samples == 24
     gt_ja = [s for s in gt if s.language == "ja"]
+    assert len(gt_ja) == 10
     mocr_rep = eo.evaluate(gt_ja, eo.load_predictions(mocr_path))
-    assert mocr_rep.evaluated_samples == 8
+    assert mocr_rep.evaluated_samples == 10
+    assert mocr_rep.total_ref_chars == 445
+
+
+def test_run_mangatranslate_api_document_v5_extraction() -> None:
+    import importlib.util
+
+    repo_root = Path(__file__).resolve().parent.parent
+    script_path = repo_root / "benchmarks" / "run_mangatranslate_api.py"
+    spec = importlib.util.spec_from_file_location("run_mangatranslate_api", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    sample_doc = {
+        "document": {
+            "blocks": [
+                {"block_type": "dialogue", "visible": True, "text": {"source": "覚悟しろ！", "translated": "Prepare yourself!"}},
+                {"block_type": "sfx", "visible": True, "text": {"source": "ゴゴゴ", "translated": "Rumble"}},
+                {"block_type": "dialogue", "visible": False, "text": {"source": "hidden"}},
+                {"block_type": "dialogue", "visible": True, "text": {"source": "   "}},
+            ]
+        }
+    }
+    regions = mod.extract_regions_from_document(sample_doc)
+    assert regions == [
+        {"order": 1, "kind": "ocr_box", "is_sfx": False, "text": "覚悟しろ！"},
+        {"order": 2, "kind": "sfx", "is_sfx": True, "text": "ゴゴゴ"},
+    ]
+    assert "raw_secret_xyz" not in mod._redact_secrets("echo raw_secret_xyz failed", token="raw_secret_xyz")
+    assert mod._redact_secrets("Authorization: Bearer tok_abc", token="tok_abc") == "Authorization: Bearer [REDACTED]"
+
+    import os
+    old_key = os.environ.get("MANGA_API_KEY")
+    os.environ["MANGA_API_KEY"] = "dummy_key_for_cli_validation"
+    try:
+        assert mod.main(["--poll-interval", "0"]) == 2
+        assert mod.main(["--poll-timeout", "-1"]) == 2
+    finally:
+        if old_key is None:
+            os.environ.pop("MANGA_API_KEY", None)
+        else:
+            os.environ["MANGA_API_KEY"] = old_key
 
 
 def test_package_public_api_and_cli_module_roundtrip() -> None:
     import manga_ocr_bench as mob
     from manga_ocr_bench import cli
 
-    assert isinstance(mob.__version__, str) and mob.__version__.startswith("2.")
+    assert isinstance(mob.__version__, str) and mob.__version__.startswith("3.")
     assert mob.compute_cer("漫画翻訳", "漫画翻訳") == (0, 4, 0.0)
     repo_root = Path(__file__).resolve().parent.parent
     gt_path = repo_root / "dataset" / "ground_truth.jsonl"

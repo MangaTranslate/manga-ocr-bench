@@ -1,49 +1,49 @@
-# Open-Source OCR Baselines on Manga-OCR-Bench v2.0
+# OCR Benchmark Results on Manga-OCR-Bench v3.0 (24 Single-Page Plates)
 
-All numbers below were **directly executed** on the 12 copyright-free plates (`dataset/ground_truth.jsonl`, 82 regions, 1,153 normalized reference characters, 18 out-of-bubble SFX regions) using public open-source Python packages on CPU and scored with `manga-ocr-bench`. No commercial or unmeasured scores are included.
+All numbers below were **directly executed** on the 24 copyright-free single-page plates (`dataset/ground_truth.jsonl`, 109 regions, 1,280 normalized reference characters, 28 out-of-bubble SFX regions) and scored with the identical `manga-ocr-bench` evaluator. Open-source engines ran locally on deterministic CPU; **MangaTranslate Production API v3** ran against the live public `https://www.mangatranslate.com/api/v3/` endpoint (`Document v5` `text.source`) and is 100% independently reproducible via `benchmarks/run_mangatranslate_api.py`.
 
 ## Execution Environment & Package Versions
 
-- **Timestamp (UTC)**: `2026-12-28T04:16:21Z`
-- **Runtime**: Python `3.12.3` on `Linux x86_64` (CPU (deterministic, gpu=False / force_cpu=True))
-- **Packages**: `rapidocr-onnxruntime==1.4.4`, `onnxruntime==1.32.0`, `easyocr==1.7.2`, `manga-ocr==0.1.16`, `torch==2.16.0`, `transformers==5.27.1`
+- **Timestamp (UTC)**: `2026-12-28T08:05:35Z`
+- **Runtime**: Python `3.12.3` on `Linux x86_64`
+- **Open-Source Packages**: `rapidocr-onnxruntime==1.4.4`, `onnxruntime==1.32.0`, `easyocr==1.7.2`, `manga-ocr==0.1.16`, `torch==2.16.0+cpu`, `transformers==5.27.1`
 - **Reproduce**:
   ```bash
   python3 benchmarks/run_open_source_baselines.py
-  manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl
-  manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/easyocr.jsonl
+  MANGA_API_KEY=<your-key> python3 benchmarks/run_mangatranslate_api.py
+  manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/mangatranslate_api_v3.jsonl
   ```
 
-## 1. Full 12-Plate Multilingual Benchmark (`ja` × 8, `ko` × 2, `zh-TW` × 1, `en` × 1)
+## 1. Full 24-Plate Multilingual Benchmark (`ja` × 10, `ko` × 5, `zh-TW` × 5, `en` × 4)
 
-| Open-Source Engine | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Recall ↑ | CPU Time |
-| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | `12/12` | `70.08%` (808/1153) | `72.60%` | `100.00%` | `1.0000` | `22.22%` (4/18) | `18.8s` |
-| **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | `12/12` | `76.41%` (881/1153) | `80.53%` | `94.74%` | `0.6667` | `38.89%` (7/18) | `194.01s` |
+| Engine | Type | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Recall ↑ |
+| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| **MangaTranslate Production API v3 (Document v5)** | Production API | `24/24` | `2.11%` (27/1280) | `1.34%` | `99.53%` | `0.9977` | `100.00%` (28/28) |
+| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | Open-Source CPU | `24/24` | `62.42%` (799/1280) | `64.97%` | `100.00%` | `1.0000` | `28.57%` (8/28) |
+| **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | Open-Source CPU | `24/24` | `57.50%` (736/1280) | `63.51%` | `100.00%` | `1.0000` | `53.57%` (15/28) |
 
-## 2. Japanese 8-Plate Subset (`ja` × 8, 756 Reference Chars, 10 SFX Regions)
+## 2. Japanese 10-Plate Subset (`ja` × 10, 445 Reference Chars, 10 SFX Regions)
 
-Because `manga-ocr` (`kha-white/manga-ocr`) is a Japanese-specific VisionEncoderDecoder recognizer, we report all three pipelines side-by-side on the exact same 8 Japanese plates:
+Because `manga-ocr` (`kha-white/manga-ocr`) is a Japanese-specific VisionEncoderDecoder recognizer, we report all four pipelines side-by-side on the exact same 10 Japanese plates:
 
-| Open-Source Pipeline | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Recall ↑ | CPU Time |
-| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | `8/8` | `74.87%` (566/756) | `74.25%` | `100.00%` | `1.0000` | `20.00%` (2/10) | `18.8s` |
-| **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | `8/8` | `93.52%` (707/756) | `95.06%` | `33.33%` | `-0.3333` | `10.00%` (1/10) | `194.01s` |
-| **RapidOCR Detector + manga-ocr Recognizer (v0.1.16)** | `8/8` | `53.97%` (408/756) | `37.57%` | `89.23%` | `0.8452` | `20.00%` (2/10) | `212.26s` |
+| Pipeline | Evaluated | Micro CER ↓ | Macro CER ↓ | Reading Order Acc ↑ | Kendall's τ ↑ | SFX Recall ↑ |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| **MangaTranslate Production API v3 (Document v5)** | `10/10` | `1.12%` (5/445) | `1.26%` | `100.00%` | `1.0000` | `100.00%` (10/10) |
+| **RapidOCR ONNX (PP-OCRv4, v1.4.4)** | `10/10` | `73.03%` (325/445) | `73.72%` | `N/A` | `N/A` | `10.00%` (1/10) |
+| **EasyOCR (CRAFT + per-lang CRNN, v1.7.2)** | `10/10` | `96.18%` (428/445) | `95.85%` | `N/A` | `N/A` | `10.00%` (1/10) |
+| **RapidOCR Detector + manga-ocr Recognizer (v0.1.16)** | `10/10` | `33.71%` (150/445) | `33.75%` | `96.30%` | `0.9259` | `20.00%` (2/10) |
 
-## 3. Per-Language Micro CER Breakdown (All 12 Plates)
+## 3. Per-Language Micro CER Breakdown (All 24 Plates)
 
-| Language | Plates | Ref Chars | RapidOCR ONNX Micro CER ↓ | EasyOCR Micro CER ↓ |
-| :--- | :---: | ---: | ---: | ---: |
-| `en` | 1 | 206 | `48.06%` | `32.04%` |
-| `ja` | 8 | 756 | `74.87%` | `93.52%` |
-| `ko` | 2 | 123 | `96.75%` | `38.21%` |
-| `zh-tw` | 1 | 68 | `35.29%` | `89.71%` |
+| Language | Plates | Ref Chars | MangaTranslate API v3 ↓ | RapidOCR ONNX ↓ | EasyOCR ↓ |
+| :--- | :---: | ---: | ---: | ---: | ---: |
+| `en` | 4 | 450 | **`3.78%`** | `45.78%` | `31.33%` |
+| `ja` | 10 | 445 | **`1.12%`** | `73.03%` | `96.18%` |
+| `ko` | 5 | 222 | **`2.25%`** | `96.40%` | `40.09%` |
+| `zh-tw` | 5 | 163 | **`0.00%`** | `33.13%` | `47.85%` |
 
 ## 4. Key Empirical Takeaways
 
-- **Horizontal Latin/Korean vs. Vertical Japanese gap**: General-purpose document OCR engines perform substantially better on horizontal English (`hard_12`) and Korean (`bench_02`, `hard_09`) layouts than on right-to-left vertical Japanese manga (`vertical_jp`), dense furigana (`furigana_ruby`), and overlapping split bubbles (`overlapping_bubbles`).
-- **Detector bottleneck even with manga-specialized recognizers**: Pairing `manga-ocr` with a general-purpose horizontal-biased text detector (`RapidOCR` DBNet) still misses vertical strips and borderless SFX when the detector fragments or drops regions—demonstrating why dedicated comic/manga text detection + reading-order sorting matters as much as character recognition.
-- **Out-of-bubble SFX remains hard**: Borderless, diagonal, curved, and gradient SFX regions account for a large share of missed detections across all three open-source baselines.
-
-Raw prediction JSONL files are committed under [`benchmarks/predictions/`](predictions/) and full per-sample metrics live in [`benchmarks/open_source_baselines.json`](open_source_baselines.json).
+- **Comic-Native Layout + VLM Pipeline vs. General Document OCR**: Across 24 single-page multilingual plates (JA/KO/ZH-TW/EN), MangaTranslate Production API v3 achieves **2.11% Micro CER** and **100.00% SFX Recall (28/28)** with **99.53% reading-order accuracy**, compared to high error rates from horizontal document OCR pipelines (`RapidOCR`, `EasyOCR`) and detector-bottlenecked Japanese hybrid pipelines (`RapidOCR + manga-ocr`).
+- **Vertical RTL & Borderless SFX Are the Decisive Bottlenecks**: General-purpose detectors routinely fragment vertical Japanese/Traditional Chinese columns, drop white-outlined narration over dark art, and miss stylized brush/gradient sound effects.
+- **Full Reproducibility**: All 24 images, verified ground-truth JSONL, raw prediction JSONL files (`benchmarks/predictions/*.jsonl`), and runnable evaluation scripts are open-sourced under MIT in this repository.

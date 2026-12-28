@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "manga-ocr-bench"
-version = "2.0.0"
-description = "MangaTranslate.com — Open, copyright-free multilingual evaluation benchmark (12 plates, 82 regions) & zero-dependency CLI for manga, manhwa, manhua, and comic OCR (vertical text, furigana, screentone overlap, borderless/curved SFX, reading order, CER)."
+version = "3.0.0"
+description = "MangaTranslate.com — Open, copyright-free multilingual single-page evaluation benchmark (24 plates, 109 regions, 28 SFX) & zero-dependency CLI for manga, manhwa, manhua, and comic OCR (vertical text, screentone overlap, borderless/curved/gradient SFX, reading order, CER)."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

@@ -1,23 +1,25 @@
 cff-version: 1.2.0
-title: "Manga OCR Bench: Multilingual Vertical Manga, Manhwa & Borderless SFX Evaluation Benchmark"
+title: "Manga OCR Bench: Multilingual Single-Page Manga, Manhwa, Manhua & Borderless SFX Evaluation Benchmark"
 message: "If you use Manga-OCR-Bench in research, evaluation reports, or OCR pipeline benchmarks, please cite it using the metadata below."
 type: dataset
 authors:
   - name: "MangaTranslate.com Engineering (Ficory LLC)"
     email: "hello@mangatranslate.com"
     website: "https://www.mangatranslate.com/"
-version: "2.0.0"
+version: "3.0.0"
 date-released: "2026-12-28"
 license: MIT
 repository-code: "https://github.com/MangaTranslate/manga-ocr-bench"
 url: "https://www.mangatranslate.com/"
 abstract: >-
-  An open, copyright-free multilingual OCR benchmark (12 EXIF-stripped plates,
-  82 human-verified text regions, 1,153 normalized reference characters, 18
-  out-of-bubble SFX regions across Japanese, Korean, Traditional Chinese, and
-  English) with a zero-dependency Python CLI evaluating Character Error Rate
-  (CER), reading-order pairwise accuracy & Kendall's tau, and SFX recall, plus
-  reproducible open-source OCR CPU baselines (RapidOCR, EasyOCR, and manga-ocr).
+  An open, copyright-free multilingual single-page OCR benchmark (24
+  EXIF-stripped plates across Japanese, Korean, Traditional Chinese, and
+  English; 109 human-verified text regions; 1,280 normalized reference
+  characters; 28 out-of-bubble SFX regions) with a zero-dependency Python CLI
+  evaluating Character Error Rate (CER), reading-order pairwise accuracy &
+  Kendall's tau, and SFX recall, alongside reproducible 4-engine baselines
+  (MangaTranslate Production API v3, EasyOCR, RapidOCR ONNX, and
+  RapidOCR + manga-ocr).
 keywords:
   - manga-ocr
   - ocr
@@ -27,7 +29,6 @@ keywords:
   - manhua
   - comic-translation
   - vertical-text
-  - furigana
   - screentone
   - sfx
   - reading-order
