@@ -13,6 +13,7 @@
     "height",
     "language",
     "reading_direction",
+    "generation_method",
     "difficulty_tags",
     "license",
     "copyright_status",
@@ -28,6 +29,7 @@
     "height": { "type": "integer", "minimum": 1 },
     "language": { "type": "string", "enum": ["ja", "ko", "zh-TW", "en"] },
     "reading_direction": { "type": "string", "enum": ["rtl_vertical", "ltr_top_to_bottom", "rtl", "ltr"] },
+    "generation_method": { "type": "string", "enum": ["ai_illustrated_plate", "programmatic_stress_plate"] },
     "page_layout": { "type": "string" },
     "difficulty_tier": { "type": "string" },
     "difficulty_tags": {

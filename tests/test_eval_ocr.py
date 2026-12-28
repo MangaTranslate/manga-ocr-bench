@@ -231,7 +231,21 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
         if line.strip()
     ]
     assert all(row.get("license") == "CC0-1.0" for row in gt_raw_rows)
-    b06 = next(row for row in gt_raw_rows if row["sample_id"] == "bench_06_moon_shadow_brush")
+    gen_methods = [row.get("generation_method") for row in gt_raw_rows]
+    assert gen_methods.count("ai_illustrated_plate") == 21
+    assert gen_methods.count("programmatic_stress_plate") == 3
+    by_sid_raw = {row["sample_id"]: row for row in gt_raw_rows}
+    for jsid in (
+        "hard_09_kr_webtoon_gradient_sfx",
+        "hard_11_jp_lowres_noisy_screentone",
+        "hard_12_en_western_comic_curved_sfx",
+    ):
+        assert by_sid_raw[jsid]["generation_method"] == "programmatic_stress_plate"
+    h11_r02 = next(r for r in by_sid_raw["hard_11_jp_lowres_noisy_screentone"]["regions"] if r["region_id"] == "r02")
+    assert h11_r02["orientation"] == "horizontal"
+    assert "glassmorphic" not in by_sid_raw["hard_09_kr_webtoon_gradient_sfx"]["notes"].lower()
+    assert "semi-transparent" not in by_sid_raw["hard_09_kr_webtoon_gradient_sfx"]["notes"].lower()
+    b06 = by_sid_raw["bench_06_moon_shadow_brush"]
     assert "screentone_overlap" in b06["difficulty_tags"]
 
     # RapidOCR is evaluated strictly on its 19 dictionary-supported non-Korean plates (--evaluated-only)

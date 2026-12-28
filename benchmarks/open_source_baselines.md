@@ -47,7 +47,7 @@ Because `manga-ocr` (`kha-white/manga-ocr`) is a Japanese-specific VisionEncoder
 | `en` | 4 | 450 | `3.78%` | `8.00%` | **`3.33%`** |
 | `ja` | 10 | 445 | **`1.12%`** | `96.18%` | `72.13%` |
 | `ko` | 5 | 222 | **`2.25%`** | `17.57%` | `N/A (no Korean dictionary)` |
-| `zh-tw` | 5 | 163 | **`0.00%`** | `25.77%` | `15.95%`† |
+| `zh-TW` | 5 | 163 | **`0.00%`** | `25.77%` | `15.95%`† |
 
 † `RapidOCR ONNX (ch_PP-OCRv4)` ships a Simplified-Chinese character dictionary; on `zh-TW` (5 plates, 163 chars), 7 Simplified/Traditional variants + 1 pronoun variant (`牠→它`) account for 8 of its 26 character edits (e.g., `處→处`, `隨→随`).
 ‡ **English `--keep-whitespace` (`strip_whitespace=False`, 521 chars) sensitivity**: **MangaTranslate `3.26%` (17/521)** < EasyOCR `6.91%` (36/521) < RapidOCR `7.87%` (41/521), because RapidOCR drops 26 inter-word spaces (17 on `bench_26`–`28` + 9 on `hard_12`) and reverses curved `WHOOSH!!` into `iHSOOHM`.

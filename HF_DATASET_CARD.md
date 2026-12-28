@@ -32,7 +32,7 @@ size_categories:
 - **Dual License**: The **24 benchmark images and manually verified annotations (`dataset/`)** are dedicated to the Public Domain under **CC0-1.0**; the accompanying **evaluator CLI and benchmark scripts** are released under the **MIT License**.
 - **Normalization**: All character error rate (CER) and block-matching metrics use deterministic Unicode **`NFKC`** normalization (whitespace stripped, punctuation preserved by default).
 
-v3.2.1 comprises **24 EXIF-stripped RGB single-page plates** (**109 manually verified text regions**, mean **4.54 regions/page**, **1,280 Unicode NFKC-normalized reference characters**, **28 out-of-bubble / stylized SFX regions**) across **4 languages** (`ja` × 10, `ko` × 5, `zh-TW` × 5, `en` × 4) and **12 challenge dimensions**:
+v3.2.1 comprises **24 EXIF-stripped RGB single-page plates** — **21 AI-illustrated comic plates (PNG)** + **3 programmatic Pillow geometric stress-test plates (`hard_09`, `hard_11`, `hard_12`, JPEG)** — (**109 manually verified text regions**, mean **4.54 regions/page**, **1,280 Unicode NFKC-normalized reference characters**, **28 out-of-bubble / stylized SFX regions**) across **4 languages** (`ja` × 10, `ko` × 5, `zh-TW` × 5, `en` × 4) and **12 challenge dimensions**:
 
 - `vertical_jp`: Right-to-left vertical Japanese speech bubbles and narrations
 - `screentone_overlap`: Dense monochrome halftones, rain streaks, speedlines, and dark ink backgrounds behind text
@@ -59,9 +59,14 @@ Directly measured 4-engine results (`benchmarks/predictions/*.jsonl` and `benchm
 - **RapidOCR ONNX (PP-OCRv4, v1.4.4, local CPU)** — 19/19 supported plates (`--evaluated-only`; `ja` + `zh-TW` + `en`; Korean `ko` reported as `N/A (no Korean dictionary)`): Micro CER `34.22%` (`362/1058`), Macro CER `42.92%`, Reading Order `100.00% (n=9/19)` ($\tau = 1.0000$), SFX Text-Recovery Recall `38.10%` (`8/21`); per-language: `en 3.33%` (`0.00%` on `bench_26/27/28`; `7.87%` with `--keep-whitespace` due to 26 dropped inter-word spaces — 17 on `bench_26`–`28` + 9 on `hard_12` — and reversed `WHOOSH!!` → `iHSOOHM`) / `ja 72.13%` / `zh-TW 15.95%` (Simplified-Chinese `ch_PP-OCRv4` dictionary causes 7 S/T variants + 1 pronoun variant `牠→它` among 26 edits).
 - **RapidOCR Detector + `manga-ocr` Recognizer (v0.1.16, local CPU)** — JA-10 subset (`--evaluated-only`): Micro CER `31.01%` (`138/445`), Macro CER `30.82%`, Reading Order `100.00% (n=10/10)` ($\tau = 1.0000$), SFX Text-Recovery Recall `20.00%` (`2/10`).
 
+## Annotation Scope Policy (Diegetic / Background Props Exclusion)
+
+- Manga-OCR-Bench evaluates **translatable narrative text** (speech bubbles, narration boxes, handwritten marginalia, narrative SFX) and excludes non-narrative background props (`bench_15` stadium scoreboard `0:03`/`78`/`79`, `bench_17` cockpit telemetry, `bench_13` decorative neon). On the `bench_15` scoreboard, `RapidOCR` emits `8` extra chars (`78-19`, `003`) and `RapidOCR + manga-ocr` emits `6` extra chars (`．．．`/`．．．`).
+- **Region Granularity (`bench_02_magic_tower_manhwa`)**: Annotated as **4 merged regions** (`"콰아앙!"`) here vs. **5 spatial blocks** (`"콰"` + `"아앙!"` flanking the character) in the separate 5-plate localization pilot.
+
 ## Scope, Fairness & Limitations
 
-- **Original AI-Assisted Synthetic Single-Page Corpus**: All 24 plates are original AI-assisted copyright-free synthetic single-page images (mean `4.54` regions/page) created specifically for clean CC0-1.0 redistribution. The separate 5-plate lossless PNG-vs-JPEG export-codec audit was conducted on **5 overlapping seed plates** (`bench_01`, `bench_02`, `bench_04`, `bench_05`, `bench_06`; `5/24` artwork overlap, with distinct SHA-256 hashes due to JPEG vs. EXIF-stripped PNG encoding).
+- **Exact Corpus Composition**: **21 AI-illustrated comic plates (PNG, `generation_method="ai_illustrated_plate"`)** + **3 programmatic Pillow geometric stress-test plates (`hard_09`, `hard_11`, `hard_12`, JPEG, `generation_method="programmatic_stress_plate"`)** (mean `4.54` regions/page) created specifically for clean CC0-1.0 redistribution. The separate 5-plate lossless PNG-vs-JPEG export-codec audit was conducted on **5 overlapping seed plates** (`bench_01`, `bench_02`, `bench_04`, `bench_05`, `bench_06`; `5/24` artwork overlap, with distinct SHA-256 hashes due to JPEG vs. EXIF-stripped PNG encoding).
 - **Excluded Layouts**: Does not include double-page cross-gutter spreads or Japanese furigana/ruby gloss annotations.
 - **Model Class Transparency**: `MangaTranslate API v3` is a production cloud multimodal API, whereas `EasyOCR`, `RapidOCR`, and `RapidOCR + manga-ocr` are lightweight local CPU baselines. Community PRs adding open-source VLMs (e.g., Qwen-VL) and comic-specific text detectors (`comic-text-detector`) are welcome on GitHub.
 
@@ -74,6 +79,7 @@ Each line in `dataset/ground_truth.jsonl` contains:
 - `width`, `height`: Pixel dimensions
 - `language`: `"ja"` (10 plates), `"ko"` (5 plates), `"zh-TW"` (5 plates), or `"en"` (4 plates)
 - `reading_direction`: `"rtl_vertical"` or `"ltr_top_to_bottom"`
+- `generation_method`: `"ai_illustrated_plate"` (21 PNG plates) or `"programmatic_stress_plate"` (3 Pillow geometric JPEG plates: `hard_09`, `hard_11`, `hard_12`)
 - `difficulty_tags`: Non-empty list from the 12 standardized challenge tags
 - `license`: `"CC0-1.0"`
 - `regions`: Ordered list of ground-truth regions (`region_id`, `order`, `panel`, `kind`, `is_sfx`, `orientation`, `tags`, `text`)

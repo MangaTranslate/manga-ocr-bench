@@ -27,7 +27,7 @@
     "vertical_jp",
     "western_comic_italic"
   ],
-  "zero_copyright_zero_pii_attestation": "All 24 single-page plates (21 RGB PNG + 3 RGB JPEG) are original AI-assisted copyright-free synthetic test artwork owned and curated by Ficory LLC (MangaTranslate.com), dedicated to the Public Domain under CC0-1.0 as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII. Accompanying evaluator code and benchmark scripts are released under the MIT License.",
+  "zero_copyright_zero_pii_attestation": "All 24 single-page plates comprise 21 AI-illustrated copyright-free synthetic comic plates (RGB PNG) and 3 programmatic Pillow geometric stress-test plates (hard_09, hard_11, hard_12; RGB JPEG), all owned and curated by Ficory LLC (MangaTranslate.com) and dedicated to the Public Domain under CC0-1.0 as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII. Accompanying evaluator code and benchmark scripts are released under the MIT License.",
   "samples": [
     {
       "sample_id": "bench_01_shadow_temple_sfx",
@@ -41,7 +41,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_02_magic_tower_manhwa",
@@ -55,7 +56,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_04_forgotten_gate_borderless",
@@ -69,7 +71,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_05_rooftop_bento_handwritten",
@@ -83,7 +86,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_06_moon_shadow_brush",
@@ -97,7 +101,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "hard_09_kr_webtoon_gradient_sfx",
@@ -111,7 +116,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed programmatic Pillow geometric stress-test plate only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "programmatic_stress_plate"
     },
     {
       "sample_id": "hard_11_jp_lowres_noisy_screentone",
@@ -125,7 +131,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed programmatic Pillow geometric stress-test plate only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "programmatic_stress_plate"
     },
     {
       "sample_id": "hard_12_en_western_comic_curved_sfx",
@@ -139,7 +146,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed programmatic Pillow geometric stress-test plate only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "programmatic_stress_plate"
     },
     {
       "sample_id": "bench_13_cyber_alley_neon_ja",
@@ -153,7 +161,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_14_shrine_spirit_fox_ja",
@@ -167,7 +176,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_15_sports_final_shot_ja",
@@ -181,7 +191,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_16_snow_mountain_samurai_ja",
@@ -195,7 +206,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_17_mecha_cockpit_alert_ja",
@@ -209,7 +221,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_18_martial_murim_sword_ko",
@@ -223,7 +236,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_19_scifi_academy_gate_ko",
@@ -237,7 +251,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_20_cafe_rain_confession_ko",
@@ -251,7 +266,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_21_wuxia_bamboo_duel_zhtw",
@@ -265,7 +281,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_22_xianxia_cloud_palace_zhtw",
@@ -279,7 +296,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_23_mecha_harbor_defense_zhtw",
@@ -293,7 +311,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_24_tea_house_jianghu_zhtw",
@@ -307,7 +326,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_25_alchemist_scroll_lab_zhtw",
@@ -321,7 +341,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_26_noir_rain_detective_en",
@@ -335,7 +356,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_27_starship_bridge_alert_en",
@@ -349,7 +371,8 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     },
     {
       "sample_id": "bench_28_mountain_rescue_blizzard_en",
@@ -363,10 +386,25 @@
       "exif_stripped": true,
       "copyright_verified": true,
       "watermark_present": false,
-      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
+      "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII.",
+      "generation_method": "ai_illustrated_plate"
     }
   ],
   "dataset_license": "CC0-1.0",
   "code_license": "MIT",
-  "normalization": "Unicode NFKC (whitespace stripped, punctuation preserved)"
+  "normalization": "Unicode NFKC (whitespace stripped, punctuation preserved)",
+  "generation_composition": {
+    "ai_illustrated_plate": 21,
+    "programmatic_stress_plate": 3,
+    "programmatic_sample_ids": [
+      "hard_09_kr_webtoon_gradient_sfx",
+      "hard_11_jp_lowres_noisy_screentone",
+      "hard_12_en_western_comic_curved_sfx"
+    ]
+  },
+  "annotation_scope_policy": {
+    "diegetic_background_props_excluded": true,
+    "summary": "Ground truth covers communicative comic text (speech bubbles, narration boxes, borderless narration, handwritten notes/margins, and narrative SFX) and excludes non-communicative diegetic background props (e.g., bench_15 stadium scoreboard '0:03'/'78'/'79', bench_17 cockpit telemetry readouts, bench_13 decorative neon).",
+    "cross_benchmark_note_bench_02": "bench_02_magic_tower_manhwa merges the split SFX ('콰' + '아앙!' flanking the center character) into 1 reading-order region ('콰아앙!', 4 regions total) in Manga-OCR-Bench, whereas the 5-plate localization pilot annotates 5 separate spatial bounding boxes."
+  }
 }
