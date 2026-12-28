@@ -6,20 +6,23 @@ authors:
   - name: "MangaTranslate.com Engineering (Ficory LLC)"
     email: "hello@mangatranslate.com"
     website: "https://www.mangatranslate.com/"
-version: "3.0.0"
+version: "3.1.0"
 date-released: "2026-12-28"
-license: MIT
+license:
+  - CC0-1.0
+  - MIT
 repository-code: "https://github.com/MangaTranslate/manga-ocr-bench"
 url: "https://www.mangatranslate.com/"
 abstract: >-
   An open, copyright-free multilingual single-page OCR benchmark (24
-  EXIF-stripped plates across Japanese, Korean, Traditional Chinese, and
-  English; 109 human-verified text regions; 1,280 normalized reference
-  characters; 28 out-of-bubble SFX regions) with a zero-dependency Python CLI
-  evaluating Character Error Rate (CER), reading-order pairwise accuracy &
-  Kendall's tau, and SFX recall, alongside reproducible 4-engine baselines
-  (MangaTranslate Production API v3, EasyOCR, RapidOCR ONNX, and
-  RapidOCR + manga-ocr).
+  EXIF-stripped CC0-1.0 synthetic plates across Japanese, Korean, Traditional
+  Chinese, and English; 109 human-verified text regions; 1,280 Unicode
+  NFKC-normalized reference characters; 28 out-of-bubble SFX regions) paired
+  with a zero-dependency MIT Python CLI evaluating Character Error Rate (CER),
+  reading-order pairwise accuracy & Kendall's tau with explicit matched-page
+  denominators, and SFX recall, alongside reproducible 4-engine baselines
+  (MangaTranslate Production API v3, EasyOCR, RapidOCR ONNX on its 19
+  dictionary-supported non-Korean plates, and RapidOCR + manga-ocr on JA-10).
 keywords:
   - manga-ocr
   - ocr
@@ -33,6 +36,7 @@ keywords:
   - sfx
   - reading-order
   - cer
+  - nfkc
 identifiers:
   - type: url
     value: "https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench"

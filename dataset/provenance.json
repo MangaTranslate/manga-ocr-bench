@@ -1,8 +1,8 @@
 {
   "benchmark_name": "manga-ocr-bench",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "repository": "https://github.com/MangaTranslate/manga-ocr-bench",
-  "license": "MIT",
+  "license": "CC0-1.0",
   "curator": "Ficory LLC / MangaTranslate.com (https://www.mangatranslate.com)",
   "sample_count": 24,
   "total_regions": 109,
@@ -27,7 +27,7 @@
     "vertical_jp",
     "western_comic_italic"
   ],
-  "zero_copyright_zero_pii_attestation": "All 24 single-page plates (21 RGB PNG + 3 RGB JPEG) are original copyright-free test artwork owned and curated by Ficory LLC (MangaTranslate.com), distributed under the MIT License as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII.",
+  "zero_copyright_zero_pii_attestation": "All 24 single-page plates (21 RGB PNG + 3 RGB JPEG) are original AI-assisted copyright-free synthetic test artwork owned and curated by Ficory LLC (MangaTranslate.com), dedicated to the Public Domain under CC0-1.0 as EXIF-stripped images with zero real-person likenesses, zero copyrighted characters, zero watermarks, and zero PII. Accompanying evaluator code and benchmark scripts are released under the MIT License.",
   "samples": [
     {
       "sample_id": "bench_01_shadow_temple_sfx",
@@ -365,5 +365,8 @@
       "watermark_present": false,
       "pii_audit": "Visual high-res inspection confirmed original fictional comic artwork only; zero real persons, zero copyrighted characters, zero watermarks, zero EXIF, zero PII."
     }
-  ]
+  ],
+  "dataset_license": "CC0-1.0",
+  "code_license": "MIT",
+  "normalization": "Unicode NFKC (whitespace stripped, punctuation preserved)"
 }

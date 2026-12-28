@@ -218,20 +218,74 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert mt_rep.reading_order_pairwise_accuracy_micro == pytest.approx(0.995327, abs=1e-5)
 
     prov = json.loads((repo_root / "dataset" / "provenance.json").read_text(encoding="utf-8"))
-    assert prov["version"] == "3.0.0"
+    assert prov["version"] == "3.1.0"
+    assert prov["dataset_license"] == "CC0-1.0"
+    assert prov["code_license"] == "MIT"
     assert prov["sample_count"] == 24
     assert len(prov["samples"]) == 24
 
-    rapid_rep = eo.evaluate(gt, eo.load_predictions(rapid_path))
-    assert rapid_rep.evaluated_samples == 24
-    assert rapid_rep.total_ref_chars == 1280
+    # Ground truth rows declare CC0-1.0 dataset license
+    gt_raw_rows = [
+        json.loads(line)
+        for line in gt_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert all(row.get("license") == "CC0-1.0" for row in gt_raw_rows)
+
+    # RapidOCR is evaluated strictly on its 19 dictionary-supported non-Korean plates
+    gt_rapid = [s for s in gt if s.language != "ko"]
+    assert len(gt_rapid) == 19
+    rapid_preds = eo.load_predictions(rapid_path)
+    assert len(rapid_preds) == 19
+    rapid_rep = eo.evaluate(gt_rapid, rapid_preds)
+    assert rapid_rep.evaluated_samples == 19
+    assert rapid_rep.total_ref_chars == 1058
+    # Multi-line bubble clustering yields 0.00% CER on bench_26, bench_27, bench_28
+    rapid_by_sid = {ps["sample_id"]: ps for ps in rapid_rep.per_sample}
+    for en_sid in (
+        "bench_26_noir_rain_detective_en",
+        "bench_27_starship_bridge_alert_en",
+        "bench_28_mountain_rescue_blizzard_en",
+    ):
+        assert rapid_by_sid[en_sid]["edit_distance"] == 0
+        assert rapid_by_sid[en_sid]["cer"] == 0.0
+
     easy_rep = eo.evaluate(gt, eo.load_predictions(easy_path))
     assert easy_rep.evaluated_samples == 24
+    assert easy_rep.total_ref_chars == 1280
     gt_ja = [s for s in gt if s.language == "ja"]
     assert len(gt_ja) == 10
     mocr_rep = eo.evaluate(gt_ja, eo.load_predictions(mocr_path))
     assert mocr_rep.evaluated_samples == 10
     assert mocr_rep.total_ref_chars == 445
+
+
+def test_sort_boxes_reading_order_clusters_multiline_english_bubbles() -> None:
+    import importlib.util
+
+    repo_root = Path(__file__).resolve().parent.parent
+    script_path = repo_root / "benchmarks" / "run_open_source_baselines.py"
+    spec = importlib.util.spec_from_file_location("run_open_source_baselines", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Regression for English multi-line bubble inversion (wider top line, narrower bottom line)
+    items = [
+        ([[82, 77], [256, 77], [256, 103], [82, 103]], "THE RAIN NEVER"),
+        ([[83, 101], [236, 101], [236, 124], [83, 124]], "WASHES AWAY"),
+        ([[83, 124], [204, 124], [204, 147], [83, 147]], "THE TRUTH."),
+        ([[353, 803], [524, 803], [524, 917], [353, 917]], "KRACK!"),
+        ([[562, 791], [679, 791], [679, 820], [562, 820]], "CHECK THE"),
+        ([[573, 816], [669, 816], [669, 840], [573, 840]], "HARBOR"),
+        ([[573, 839], [667, 839], [667, 860], [573, 860]], "LOCKER!"),
+    ]
+    ordered = mod.sort_boxes_reading_order(items, "ltr_top_to_bottom", 864, 1152)
+    assert ordered == [
+        "THE RAIN NEVER\nWASHES AWAY\nTHE TRUTH.",
+        "KRACK!",
+        "CHECK THE\nHARBOR\nLOCKER!",
+    ]
 
 
 def test_run_mangatranslate_api_document_v5_extraction() -> None:
@@ -279,7 +333,7 @@ def test_package_public_api_and_cli_module_roundtrip() -> None:
     import manga_ocr_bench as mob
     from manga_ocr_bench import cli
 
-    assert isinstance(mob.__version__, str) and mob.__version__.startswith("3.")
+    assert isinstance(mob.__version__, str) and mob.__version__ == "3.1.0"
     assert mob.compute_cer("漫画翻訳", "漫画翻訳") == (0, 4, 0.0)
     repo_root = Path(__file__).resolve().parent.parent
     gt_path = repo_root / "dataset" / "ground_truth.jsonl"

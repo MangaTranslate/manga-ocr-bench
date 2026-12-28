@@ -52,7 +52,7 @@
         ]
       }
     },
-    "license": { "type": "string", "const": "MIT" },
+    "license": { "type": "string", "const": "CC0-1.0" },
     "copyright_status": { "type": "string" },
     "pii_free": { "type": "boolean", "const": true },
     "notes": { "type": "string" },

@@ -79,15 +79,16 @@ def http_json(
     if extra_headers:
         headers.update(extra_headers)
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    safe_url = urllib.parse.urlsplit(url)._replace(query="", fragment="").geturl()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             payload = resp.read().decode("utf-8")
             return json.loads(payload)
     except urllib.error.HTTPError as exc:
         err_body = _redact_secrets(exc.read().decode("utf-8", errors="replace"), token=token)
-        raise RuntimeError(f"HTTP {exc.code} on {method} {url}: {err_body}") from None
+        raise RuntimeError(f"HTTP {exc.code} on {method} {safe_url}: {err_body}") from None
     except urllib.error.URLError as exc:
-        raise RuntimeError(f"Network error on {method} {url}: {_redact_secrets(str(exc.reason), token=token)}") from None
+        raise RuntimeError(f"Network error on {method} {safe_url}: {_redact_secrets(str(exc.reason), token=token)}") from None
 
 
 def upload_bytes(url: str, headers: dict[str, str], raw: bytes, timeout: float = 180.0) -> None:
