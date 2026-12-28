@@ -1,4 +1,4 @@
-include LICENSE README.md pyproject.toml
+include LICENSE README.md CITATION.cff pyproject.toml
 recursive-include src *.py
 recursive-include schemas *.json
 recursive-include tests *.py
