@@ -35,6 +35,8 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GROUND_TRUTH = REPO_ROOT / "dataset" / "ground_truth.jsonl"
 DEFAULT_OUTPUT = REPO_ROOT / "benchmarks" / "predictions" / "mangatranslate_api_v3.jsonl"
+# Public REST API v3 route mount on www.mangatranslate.com is `/api/v3/api/...`
+# (see https://www.mangatranslate.com/developers/api-examples/).
 DEFAULT_API_BASE = "https://www.mangatranslate.com/api/v3/api"
 TERMINAL_STATUSES = frozenset(
     {"completed", "succeeded", "partial", "partially_completed", "failed", "error"}
@@ -70,7 +72,7 @@ def http_json(
     headers = {
         "Accept": "application/json",
         "Authorization": f"Bearer {token}",
-        "User-Agent": "Manga-OCR-Bench/3.2.0",
+        "User-Agent": "Manga-OCR-Bench/3.2.1",
     }
     data: bytes | None = None
     if body is not None:
@@ -225,6 +227,11 @@ def run_batch(
     else:
         raise TimeoutError(f"Task {task_id} did not reach a terminal state within {poll_timeout:.0f}s")
 
+    final_status = str(task_data.get("status") or "").lower()
+    if final_status in {"failed", "error"}:
+        err_msg = _redact_secrets(str(task_data.get("error") or task_data.get("message") or "task failed"), token=token)
+        raise RuntimeError(f"Task {task_id} failed with status={final_status}: {err_msg}")
+
     items = task_data.get("items") or task_data.get("images") or []
     regions_by_sample: dict[str, list[dict[str, Any]]] = {}
     for idx, sample in enumerate(samples):
@@ -235,6 +242,10 @@ def run_batch(
         )
         if not rec:
             raise RuntimeError(f"Missing result item for sample_id={sample['sample_id']}")
+        item_status = str(rec.get("status") or "").lower()
+        if item_status in {"failed", "error"} or rec.get("error"):
+            err_msg = _redact_secrets(str(rec.get("error") or rec.get("message") or item_status), token=token)
+            raise RuntimeError(f"Plate {sample['sample_id']} failed (status={item_status}): {err_msg}")
         doc_url = rec.get("document_url")
         if not doc_url:
             batch_id = rec.get("batch_id") or task_id

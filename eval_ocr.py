@@ -10,6 +10,7 @@ _SRC_DIR = Path(__file__).resolve().parent / "src"
 if _SRC_DIR.is_dir() and str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
+from manga_ocr_bench import __version__  # noqa: E402, F401
 from manga_ocr_bench.evaluator import (  # noqa: E402, F401
     SFX_ROLES,
     EvaluationReport,

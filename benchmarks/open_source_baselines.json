@@ -1,12 +1,12 @@
 {
-  "schema_version": "3.2.0",
-  "benchmark": "Manga-OCR-Bench v3.2 (24 plates, 109 regions, 28 SFX)",
+  "schema_version": "3.2.1",
+  "benchmark": "Manga-OCR-Bench v3.2.1 (24 plates, 109 regions, 28 SFX)",
   "environment": {
-    "run_at_utc": "2026-12-28T09:52:00Z",
+    "run_at_utc": "2026-12-28T10:35:41Z",
     "python_version": "3.12.3",
     "os": "Linux x86_64",
     "device": "CPU (deterministic, gpu=False / force_cpu=True) + Live Production HTTPS API v3",
-    "evaluator_version": "3.2.0",
+    "evaluator_version": "3.2.1",
     "normalization": "Unicode NFKC, whitespace stripped, punctuation preserved",
     "dataset_samples_total": 24,
     "dataset_samples_rapidocr_supported": 19,
@@ -38,7 +38,7 @@
       "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/mangatranslate_api_v3.jsonl",
       "reproduce_command": "MANGA_API_KEY=... python3 benchmarks/run_mangatranslate_api.py",
       "runtime_seconds_cpu": null,
-      "notes": "Evaluated directly against live https://www.mangatranslate.com/api/v3/ (Document v5 document.blocks[i].text.source) with default translator='auto'. SFX Text-Recovery Recall is 100.00% (28/28); strict is_sfx classification recall is 75.00% (21/28), is_sfx precision is 84.00% (21/25), and matched SFX Micro CER is 10.64%.",
+      "notes": "Evaluated directly against live https://www.mangatranslate.com/api/v3/ (Document v5 document.blocks[i].text.source) with default translator='auto'. SFX Text-Recovery Recall is 100.00% (28/28, of which 4/28 are CER=0.500 boundary matches on bench_01/05/17/20); strict is_sfx classification recall is 75.00% (21/28), is_sfx precision is 84.00% (21/25; the 4 unmatched is_sfx predictions are split-SFX fragments rather than dialogue false positives), and matched SFX Micro CER is 10.64%. A single order swap on hard_12 accounts for 16 of 27 total edits.",
       "metrics_all": {
         "evaluated_samples": 24,
         "dataset_samples": 24,
@@ -138,10 +138,10 @@
             "reading_order_kendall_tau_macro": 1.0
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 4,
-            "micro_cer": 0.012346,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 5,
+            "micro_cer": 0.014205,
             "reading_order_kendall_tau_macro": 1.0
           },
           "traditional_zh_manhua": {
@@ -282,6 +282,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],
@@ -852,10 +853,10 @@
             "reading_order_kendall_tau_macro": 1.0
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 4,
-            "micro_cer": 0.012346,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 5,
+            "micro_cer": 0.014205,
             "reading_order_kendall_tau_macro": 1.0
           },
           "vertical_jp": {
@@ -950,6 +951,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],
@@ -1129,6 +1131,11 @@
             "sfx_cer": 0.5
           }
         ]
+      },
+      "metrics_en_keep_whitespace": {
+        "micro_cer": 0.03263,
+        "total_edit_distance": 17,
+        "total_ref_chars": 521
       }
     },
     {
@@ -1245,10 +1252,10 @@
             "reading_order_kendall_tau_macro": null
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 316,
-            "micro_cer": 0.975309,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 342,
+            "micro_cer": 0.971591,
             "reading_order_kendall_tau_macro": null
           },
           "traditional_zh_manhua": {
@@ -1389,6 +1396,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],
@@ -1959,10 +1967,10 @@
             "reading_order_kendall_tau_macro": null
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 316,
-            "micro_cer": 0.975309,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 342,
+            "micro_cer": 0.971591,
             "reading_order_kendall_tau_macro": null
           },
           "vertical_jp": {
@@ -2057,6 +2065,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],
@@ -2236,6 +2245,11 @@
             "sfx_cer": null
           }
         ]
+      },
+      "metrics_en_keep_whitespace": {
+        "micro_cer": 0.069098,
+        "total_edit_distance": 36,
+        "total_ref_chars": 521
       }
     },
     {
@@ -2254,7 +2268,7 @@
       "predictions_file": "benchmarks/predictions/rapidocr_onnxruntime.jsonl",
       "eval_command": "manga-ocr-bench --ground-truth dataset/ground_truth.jsonl --predictions benchmarks/predictions/rapidocr_onnxruntime.jsonl --evaluated-only",
       "runtime_seconds_cpu": 26.17,
-      "notes": "Default rapidocr-onnxruntime ships Simplified-Chinese ch_PP-OCRv4 without a Korean Hangul dictionary; evaluated honestly on its 19 supported plates (ja × 10, zh-TW × 5, en × 4; use --evaluated-only). On zh-TW, Simplified-Chinese dictionary normalization accounts for 8 of 26 edits (e.g., 處->处, 隨->随).",
+      "notes": "Default rapidocr-onnxruntime ships Simplified-Chinese ch_PP-OCRv4 without a Korean Hangul dictionary; evaluated honestly on its 19 supported plates (ja × 10, zh-TW × 5, en × 4; use --evaluated-only). On zh-TW, Simplified-Chinese dictionary normalization accounts for 7 S/T variants + 1 pronoun variant (牠->它) among 26 edits.",
       "metrics_all": null,
       "metrics_supported": {
         "evaluated_samples": 19,
@@ -2341,10 +2355,10 @@
             "reading_order_kendall_tau_macro": null
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 225,
-            "micro_cer": 0.694444,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 244,
+            "micro_cer": 0.693182,
             "reading_order_kendall_tau_macro": null
           },
           "traditional_zh_manhua": {
@@ -2460,6 +2474,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],
@@ -2927,10 +2942,10 @@
             "reading_order_kendall_tau_macro": null
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 225,
-            "micro_cer": 0.694444,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 244,
+            "micro_cer": 0.693182,
             "reading_order_kendall_tau_macro": null
           },
           "vertical_jp": {
@@ -3025,6 +3040,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],
@@ -3204,6 +3220,11 @@
             "sfx_cer": null
           }
         ]
+      },
+      "metrics_en_keep_whitespace": {
+        "micro_cer": 0.078695,
+        "total_edit_distance": 41,
+        "total_ref_chars": 521
       }
     },
     {
@@ -3276,10 +3297,10 @@
             "reading_order_kendall_tau_macro": 1.0
           },
           "screentone_overlap": {
-            "samples": 7,
-            "ref_chars": 324,
-            "edit_distance": 81,
-            "micro_cer": 0.25,
+            "samples": 8,
+            "ref_chars": 352,
+            "edit_distance": 84,
+            "micro_cer": 0.238636,
             "reading_order_kendall_tau_macro": 1.0
           },
           "vertical_jp": {
@@ -3374,6 +3395,7 @@
             "language": "ja",
             "difficulty_tags": [
               "vertical_jp",
+              "screentone_overlap",
               "brush_calligraphy",
               "borderless_sfx"
             ],

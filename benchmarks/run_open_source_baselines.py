@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reproducible runner for OCR baselines on Manga-OCR-Bench v3.2 (24 single-page plates).
+Reproducible runner for OCR baselines on Manga-OCR-Bench v3.2.1 (24 single-page plates).
 
 Evaluates 3 public open-source CPU pipelines directly from PyPI packages:
   1. rapidocr_onnxruntime (PP-OCRv4 ONNX CPU, ch_PP-OCRv4 dictionary: evaluated
@@ -413,7 +413,17 @@ def fmt_ro_tau(v: float | None, n_eval: int, n_total: int) -> str:
     return f"{v:.4f} (n={n_eval}/{n_total})"
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run or rescore Manga-OCR-Bench open-source baselines.")
+    parser.add_argument(
+        "--rescore-only",
+        action="store_true",
+        help="Rescore existing benchmarks/predictions/*.jsonl without re-running OCR inference.",
+    )
+    args = parser.parse_args(argv)
+
     PRED_DIR.mkdir(parents=True, exist_ok=True)
     raw_samples = [
         json.loads(line)
@@ -423,51 +433,72 @@ def main() -> None:
     gt_all = mob.load_ground_truth(GT_PATH)
     gt_rapid = [s for s in gt_all if s.language != "ko"]
     gt_ja = [s for s in gt_all if s.language == "ja"]
+    gt_en = [s for s in gt_all if s.language == "en"]
     n_all = len(gt_all)
     n_rapid = len(gt_rapid)
     n_ja = len(gt_ja)
     total_regions = sum(len(s["regions"]) for s in raw_samples)
     total_sfx = sum(sum(1 for r in s["regions"] if r.get("is_sfx")) for s in raw_samples)
 
-    print(
-        f"Loaded {n_all} samples ({n_rapid} RapidOCR-supported, {n_ja} JA, "
-        f"{total_regions} regions, {total_sfx} SFX). Running 3 open-source OCR engines...",
-        flush=True,
-    )
-
-    # 1. RapidOCR (PP-OCRv4 ONNX) — 19 supported plates (ja + zh-TW + en; ko excluded)
-    print(f"[1/3] Running rapidocr-onnxruntime on {n_rapid} supported plates (ja/zh-TW/en; ko N/A)...", flush=True)
-    rapid_preds, det_boxes, rapid_sec = run_rapidocr(raw_samples)
     rapid_path = PRED_DIR / "rapidocr_onnxruntime.jsonl"
-    write_jsonl(rapid_path, rapid_preds)
+    easy_path = PRED_DIR / "easyocr.jsonl"
+    mocr_path = PRED_DIR / "rapidocr_det_manga_ocr_ja.jsonl"
+    out_json = BENCH_DIR / "open_source_baselines.json"
+
+    prev_runtimes: dict[str, float | None] = {}
+    if args.rescore_only and out_json.exists():
+        prev_data = json.loads(out_json.read_text(encoding="utf-8"))
+        for b in prev_data.get("baselines", []):
+            prev_runtimes[b["engine_id"]] = b.get("runtime_seconds_cpu")
+
+    if args.rescore_only:
+        print(f"Rescoring existing predictions on {n_all} samples ({total_regions} regions, {total_sfx} SFX)...", flush=True)
+        rapid_sec = float(prev_runtimes.get("rapidocr_onnxruntime") or 0.0)
+        easy_sec = float(prev_runtimes.get("easyocr") or 0.0)
+        mocr_sec = float(prev_runtimes.get("rapidocr_det_manga_ocr_ja") or 0.0)
+    else:
+        print(
+            f"Loaded {n_all} samples ({n_rapid} RapidOCR-supported, {n_ja} JA, "
+            f"{total_regions} regions, {total_sfx} SFX). Running 3 open-source OCR engines...",
+            flush=True,
+        )
+        # 1. RapidOCR (PP-OCRv4 ONNX) — 19 supported plates (ja + zh-TW + en; ko excluded)
+        print(f"[1/3] Running rapidocr-onnxruntime on {n_rapid} supported plates (ja/zh-TW/en; ko N/A)...", flush=True)
+        rapid_preds, det_boxes, rapid_sec = run_rapidocr(raw_samples)
+        write_jsonl(rapid_path, rapid_preds)
+
+        # 2. EasyOCR (CRAFT + per-language CRNN) — all 24 plates
+        print(f"[2/3] Running easyocr (ja/ko/ch_tra/en) on {n_all} plates...", flush=True)
+        easy_preds, easy_sec = run_easyocr(raw_samples)
+        write_jsonl(easy_path, easy_preds)
+
+        # 3. Hybrid RapidOCR Detector + manga-ocr Recognizer (Japanese 10-plate subset)
+        print(f"[3/3] Running RapidOCR detector + manga-ocr recognizer on {n_ja} Japanese plates...", flush=True)
+        mocr_preds, mocr_sec = run_rapidocr_plus_manga_ocr(raw_samples, det_boxes)
+        write_jsonl(mocr_path, mocr_preds)
+
     rapid_rep_supported = mob.evaluate(gt_all, mob.load_predictions(rapid_path), evaluated_only=True)
     rapid_rep_ja = mob.evaluate(gt_ja, mob.load_predictions(rapid_path))
+    rapid_rep_en_ws = mob.evaluate(gt_en, mob.load_predictions(rapid_path), strip_whitespace=False)
     print(
         f"  RapidOCR {n_rapid}-plate (no KO) Micro CER: {fmt_pct(rapid_rep_supported.micro_cer)} | "
-        f"EN Micro CER: {fmt_pct(rapid_rep_supported.by_language['en']['micro_cer'])} | "
+        f"EN Micro CER: {fmt_pct(rapid_rep_supported.by_language['en']['micro_cer'])} "
+        f"(keep_whitespace: {fmt_pct(rapid_rep_en_ws.micro_cer)}) | "
         f"SFX Text-Recovery Recall: {fmt_pct(rapid_rep_supported.sfx_recall)} ({rapid_sec:.1f}s)",
         flush=True,
     )
 
-    # 2. EasyOCR (CRAFT + per-language CRNN) — all 24 plates
-    print(f"[2/3] Running easyocr (ja/ko/ch_tra/en) on {n_all} plates...", flush=True)
-    easy_preds, easy_sec = run_easyocr(raw_samples)
-    easy_path = PRED_DIR / "easyocr.jsonl"
-    write_jsonl(easy_path, easy_preds)
     easy_rep_all = mob.evaluate(gt_all, mob.load_predictions(easy_path))
     easy_rep_ja = mob.evaluate(gt_ja, mob.load_predictions(easy_path))
+    easy_rep_en_ws = mob.evaluate(gt_en, mob.load_predictions(easy_path), strip_whitespace=False)
     print(
         f"  EasyOCR {n_all}-plate Micro CER:  {fmt_pct(easy_rep_all.micro_cer)} | "
-        f"EN Micro CER: {fmt_pct(easy_rep_all.by_language['en']['micro_cer'])} | "
+        f"EN Micro CER: {fmt_pct(easy_rep_all.by_language['en']['micro_cer'])} "
+        f"(keep_whitespace: {fmt_pct(easy_rep_en_ws.micro_cer)}) | "
         f"SFX Text-Recovery Recall: {fmt_pct(easy_rep_all.sfx_recall)} ({easy_sec:.1f}s)",
         flush=True,
     )
 
-    # 3. Hybrid RapidOCR Detector + manga-ocr Recognizer (Japanese 10-plate subset)
-    print(f"[3/3] Running RapidOCR detector + manga-ocr recognizer on {n_ja} Japanese plates...", flush=True)
-    mocr_preds, mocr_sec = run_rapidocr_plus_manga_ocr(raw_samples, det_boxes)
-    mocr_path = PRED_DIR / "rapidocr_det_manga_ocr_ja.jsonl"
-    write_jsonl(mocr_path, mocr_preds)
     mocr_rep_ja = mob.evaluate(gt_all, mob.load_predictions(mocr_path), evaluated_only=True)
     print(
         f"  RapidOCR+manga-ocr JA-{n_ja} Micro CER: {fmt_pct(mocr_rep_ja.micro_cer)} | "
@@ -502,10 +533,12 @@ def main() -> None:
 
     # MangaTranslate Production API v3 (untouched live measured predictions)
     mt_path = PRED_DIR / "mangatranslate_api_v3.jsonl"
+    mt_rep_en_ws = None
     if mt_path.exists():
         mt_preds = mob.load_predictions(mt_path)
         mt_rep_all = mob.evaluate(gt_all, mt_preds)
         mt_rep_ja = mob.evaluate(gt_ja, mt_preds)
+        mt_rep_en_ws = mob.evaluate(gt_en, mt_preds, strip_whitespace=False)
         print(
             f"  MangaTranslate API v3 {n_all}-plate Micro CER: {fmt_pct(mt_rep_all.micro_cer)} | "
             f"SFX Text-Recovery Recall: {fmt_pct(mt_rep_all.sfx_recall)} | "
@@ -527,13 +560,20 @@ def main() -> None:
                 "runtime_seconds_cpu": None,
                 "notes": (
                     "Evaluated directly against live https://www.mangatranslate.com/api/v3/ (Document v5 document.blocks[i].text.source) "
-                    "with default translator='auto'. SFX Text-Recovery Recall is 100.00% (28/28); strict is_sfx classification recall is "
+                    "with default translator='auto'. SFX Text-Recovery Recall is 100.00% (28/28, of which 4/28 are CER=0.500 boundary matches "
+                    "on bench_01/05/17/20); strict is_sfx classification recall is "
                     f"{fmt_pct(mt_rep_all.sfx_type_recall)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_gt}), "
-                    f"is_sfx precision is {fmt_pct(mt_rep_all.sfx_precision)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_pred}), "
-                    f"and matched SFX Micro CER is {fmt_pct(mt_rep_all.sfx_micro_cer)}."
+                    f"is_sfx precision is {fmt_pct(mt_rep_all.sfx_precision)} ({mt_rep_all.sfx_tagged_matched_gt}/{mt_rep_all.sfx_total_pred}; "
+                    "the 4 unmatched is_sfx predictions are split-SFX fragments rather than dialogue false positives), "
+                    f"and matched SFX Micro CER is {fmt_pct(mt_rep_all.sfx_micro_cer)}. A single order swap on hard_12 accounts for 16 of 27 total edits."
                 ),
                 "metrics_all": summarize_report(mt_rep_all),
                 "metrics_ja": summarize_report(mt_rep_ja),
+                "metrics_en_keep_whitespace": {
+                    "micro_cer": mt_rep_en_ws.micro_cer,
+                    "total_edit_distance": mt_rep_en_ws.total_edit_distance,
+                    "total_ref_chars": mt_rep_en_ws.total_ref_chars,
+                },
             }
         )
 
@@ -550,6 +590,11 @@ def main() -> None:
             "notes": "Uses overlap-aware spatial bubble clustering and anchor-overlap panel-row ordering on both LTR and RTL pages.",
             "metrics_all": summarize_report(easy_rep_all),
             "metrics_ja": summarize_report(easy_rep_ja),
+            "metrics_en_keep_whitespace": {
+                "micro_cer": easy_rep_en_ws.micro_cer,
+                "total_edit_distance": easy_rep_en_ws.total_edit_distance,
+                "total_ref_chars": easy_rep_en_ws.total_ref_chars,
+            },
         },
         {
             "engine_id": "rapidocr_onnxruntime",
@@ -566,11 +611,16 @@ def main() -> None:
             "notes": (
                 f"Default rapidocr-onnxruntime ships Simplified-Chinese ch_PP-OCRv4 without a Korean Hangul dictionary; "
                 f"evaluated honestly on its {n_rapid} supported plates (ja × {n_ja}, zh-TW × 5, en × 4; use --evaluated-only). "
-                "On zh-TW, Simplified-Chinese dictionary normalization accounts for 8 of 26 edits (e.g., 處->处, 隨->随)."
+                "On zh-TW, Simplified-Chinese dictionary normalization accounts for 7 S/T variants + 1 pronoun variant (牠->它) among 26 edits."
             ),
             "metrics_all": None,
             "metrics_supported": summarize_report(rapid_rep_supported),
             "metrics_ja": summarize_report(rapid_rep_ja),
+            "metrics_en_keep_whitespace": {
+                "micro_cer": rapid_rep_en_ws.micro_cer,
+                "total_edit_distance": rapid_rep_en_ws.total_edit_distance,
+                "total_ref_chars": rapid_rep_en_ws.total_ref_chars,
+            },
         },
         {
             "engine_id": "rapidocr_det_manga_ocr_ja",
@@ -587,12 +637,11 @@ def main() -> None:
         },
     ])
 
-    out_json = BENCH_DIR / "open_source_baselines.json"
     out_json.write_text(
         json.dumps(
             {
-                "schema_version": "3.2.0",
-                "benchmark": f"Manga-OCR-Bench v3.2 ({n_all} plates, {total_regions} regions, {total_sfx} SFX)",
+                "schema_version": "3.2.1",
+                "benchmark": f"Manga-OCR-Bench v3.2.1 ({n_all} plates, {total_regions} regions, {total_sfx} SFX)",
                 "environment": env_meta,
                 "baselines": baselines,
             },
@@ -613,7 +662,7 @@ def main() -> None:
     rapid_m = by_id["rapidocr_onnxruntime"]["metrics_supported"]
 
     lines = [
-        f"# OCR Benchmark Results on Manga-OCR-Bench v3.2 ({n_all} Single-Page Plates)",
+        f"# OCR Benchmark Results on Manga-OCR-Bench v3.2.1 ({n_all} Single-Page Plates)",
         "",
         (
             f"All numbers below were **directly executed** on the {n_all} copyright-free (`CC0-1.0`) single-page plates "
@@ -645,7 +694,7 @@ def main() -> None:
         "",
         (
             f"> **Fairness, SFX Metric & Denominator Note**: Reading-order metrics require ≥ 2 matched blocks on a page and always display their exact matched-page denominator `(n=matched/evaluated)`. "
-            f"**SFX Text-Recovery Recall** measures whether ground-truth SFX text is recovered (matched at block CER ≤ 0.50 regardless of predicted label). For `MangaTranslate API v3`, strict `is_sfx` type classification recall is **`{fmt_pct(mt_m['sfx_type_recall'])}` ({mt_m['sfx_tagged_matched_gt']}/{mt_m['sfx_total_gt']})**, `is_sfx` precision is **`{fmt_pct(mt_m['sfx_precision'])}` ({mt_m['sfx_tagged_matched_gt']}/{mt_m['sfx_total_pred']})**, and matched SFX Micro CER is **`{fmt_pct(mt_m['sfx_micro_cer'])}`**. "
+            f"**SFX Text-Recovery Recall** measures whether ground-truth SFX text is recovered (matched at block CER ≤ 0.50 regardless of predicted label). For `MangaTranslate API v3`, 4/28 SFX are `CER=0.500` boundary matches (`bench_01/05/17/20`); strict `is_sfx` type classification recall is **`{fmt_pct(mt_m['sfx_type_recall'])}` ({mt_m['sfx_tagged_matched_gt']}/{mt_m['sfx_total_gt']})**, `is_sfx` precision is **`{fmt_pct(mt_m['sfx_precision'])}` ({mt_m['sfx_tagged_matched_gt']}/{mt_m['sfx_total_pred']}; the 4 unmatched `is_sfx` items are split-SFX fragments rather than dialogue false positives)**, matched SFX Micro CER is **`{fmt_pct(mt_m['sfx_micro_cer'])}`**, and a single order swap on `hard_12` accounts for `16/27` of all MT edits. "
             f"Default `RapidOCR ONNX (ch_PP-OCRv4)` does not ship a Korean Hangul dictionary and is evaluated strictly on its **{n_rapid} supported plates** (`ja` + `zh-TW` + `en`, {rapid_m['total_ref_chars']:,} ref chars, {rapid_m['sfx_total_gt']} SFX) using `--evaluated-only`."
         ),
         "",
@@ -722,11 +771,12 @@ def main() -> None:
 
     lines.extend([
         "",
-        "† `RapidOCR ONNX (ch_PP-OCRv4)` ships a Simplified-Chinese character dictionary; on `zh-TW` (5 plates, 163 chars), 8 of its 26 character edits are Simplified/Traditional variants (e.g., `處→处`, `隨→随`).",
+        f"† `RapidOCR ONNX (ch_PP-OCRv4)` ships a Simplified-Chinese character dictionary; on `zh-TW` (5 plates, 163 chars), 7 Simplified/Traditional variants + 1 pronoun variant (`牠→它`) account for 8 of its 26 character edits (e.g., `處→处`, `隨→随`).",
+        f"‡ **English `--keep-whitespace` (`strip_whitespace=False`, 521 chars) sensitivity**: **MangaTranslate `{fmt_pct(mt_rep_en_ws.micro_cer)}` ({mt_rep_en_ws.total_edit_distance}/{mt_rep_en_ws.total_ref_chars})** < EasyOCR `{fmt_pct(easy_rep_en_ws.micro_cer)}` ({easy_rep_en_ws.total_edit_distance}/{easy_rep_en_ws.total_ref_chars}) < RapidOCR `{fmt_pct(rapid_rep_en_ws.micro_cer)}` ({rapid_rep_en_ws.total_edit_distance}/{rapid_rep_en_ws.total_ref_chars}), because RapidOCR drops 26 inter-word spaces (17 on `bench_26`–`28` + 9 on `hard_12`) and reverses curved `WHOOSH!!` into `iHSOOHM`.",
         "",
         "## 4. Key Empirical Takeaways",
         "",
-        f"- **Horizontal Western Comics vs. Vertical CJK Manga**: With overlap-aware spatial bubble clustering on horizontal LTR plates, both `RapidOCR ONNX` (`{fmt_pct(rapid_langs['en']['micro_cer'])}` EN Micro CER; `0.00%` on `bench_26/27/28`) and `EasyOCR` (`{fmt_pct(easy_langs['en']['micro_cer'])}` EN Micro CER) read horizontal English comics accurately — proving that **vertical Japanese (`{fmt_pct(rapid_langs['ja']['micro_cer'])}`–`{fmt_pct(easy_langs['ja']['micro_cer'])}`) and borderless stylized SFX** are the genuine domain gap.",
+        f"- **Horizontal Western Comics vs. Vertical CJK Manga**: Under default `strip_whitespace=True`, `RapidOCR ONNX` achieves `{fmt_pct(rapid_langs['en']['micro_cer'])}` EN Micro CER (`0.00%` on `bench_26/27/28`) and `EasyOCR` achieves `{fmt_pct(easy_langs['en']['micro_cer'])}`; when English inter-word spaces are preserved (`--keep-whitespace`), **MangaTranslate leads at `{fmt_pct(mt_rep_en_ws.micro_cer)}` vs. EasyOCR `{fmt_pct(easy_rep_en_ws.micro_cer)}` vs. RapidOCR `{fmt_pct(rapid_rep_en_ws.micro_cer)}`**. Vertical Japanese (`{fmt_pct(rapid_langs['ja']['micro_cer'])}`–`{fmt_pct(easy_langs['ja']['micro_cer'])}`) and borderless stylized SFX remain the decisive domain gap.",
         f"- **Comic-Native Layout + Multimodal Pipeline**: Across all 24 plates (`JA`/`KO`/`ZH-TW`/`EN`), MangaTranslate Production API v3 achieves **{fmt_pct(mt_m['micro_cer'])} Micro CER**, **{fmt_ro_pct(mt_m['reading_order_pairwise_accuracy_micro'], mt_m['reading_order_evaluated_samples'], n_all)} reading-order accuracy**, and **{fmt_pct(mt_m['sfx_recall'])} SFX Text-Recovery Recall ({mt_m['sfx_matched_gt']}/{mt_m['sfx_total_gt']})** (`is_sfx` classification recall `{fmt_pct(mt_m['sfx_type_recall'])}`, precision `{fmt_pct(mt_m['sfx_precision'])}`, matched SFX Micro CER `{fmt_pct(mt_m['sfx_micro_cer'])}`).",
         "- **Full Reproducibility & Open Community Baselines**: Code & scripts are MIT-licensed; the 24 original images and annotations are released under `CC0-1.0` (Public Domain). Community PRs adding open-source VLMs (e.g., Qwen-VL) and comic-specific detectors (`comic-text-detector`) are warmly welcomed.",
         "",

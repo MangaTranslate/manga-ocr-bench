@@ -2,7 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MangaTranslate/manga-ocr-bench/schemas/ground_truth.schema.json",
   "title": "Manga-OCR-Bench Ground Truth Record",
+  "description": "Strict schema for CC0-1.0 Manga-OCR-Bench ground-truth records. Note: `furigana_ruby`, `overlapping_bubbles`, and `cross_gutter_bleed` are reserved enum values for planned future expansion plates; `borderless_sfx` is also used on `bench_04` to denote borderless white-outlined narration over dark artwork.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "sample_id",
     "image_path",
@@ -62,6 +64,7 @@
       "minItems": 1,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": ["region_id", "order", "kind", "is_sfx", "text"],
         "properties": {
           "region_id": { "type": "string" },

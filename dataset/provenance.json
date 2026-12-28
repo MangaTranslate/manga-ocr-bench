@@ -1,6 +1,6 @@
 {
   "benchmark_name": "manga-ocr-bench",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "repository": "https://github.com/MangaTranslate/manga-ocr-bench",
   "license": "CC0-1.0",
   "curator": "Ficory LLC / MangaTranslate.com (https://www.mangatranslate.com)",

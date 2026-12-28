@@ -218,19 +218,21 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert mt_rep.reading_order_pairwise_accuracy_micro == pytest.approx(0.995327, abs=1e-5)
 
     prov = json.loads((repo_root / "dataset" / "provenance.json").read_text(encoding="utf-8"))
-    assert prov["version"] == "3.2.0"
+    assert prov["version"] == "3.2.1"
     assert prov["dataset_license"] == "CC0-1.0"
     assert prov["code_license"] == "MIT"
     assert prov["sample_count"] == 24
     assert len(prov["samples"]) == 24
 
-    # Ground truth rows declare CC0-1.0 dataset license
+    # Ground truth rows declare CC0-1.0 dataset license & bench_06 includes screentone_overlap
     gt_raw_rows = [
         json.loads(line)
         for line in gt_path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
     assert all(row.get("license") == "CC0-1.0" for row in gt_raw_rows)
+    b06 = next(row for row in gt_raw_rows if row["sample_id"] == "bench_06_moon_shadow_brush")
+    assert "screentone_overlap" in b06["difficulty_tags"]
 
     # RapidOCR is evaluated strictly on its 19 dictionary-supported non-Korean plates (--evaluated-only)
     rapid_preds = eo.load_predictions(rapid_path)
@@ -418,11 +420,72 @@ def test_run_mangatranslate_api_document_v5_extraction() -> None:
             os.environ["MANGA_API_KEY"] = old_key
 
 
+def test_load_predictions_rejects_duplicates_and_reading_order_handles_ties(tmp_path: Path) -> None:
+    dup_path = tmp_path / "dup.jsonl"
+    dup_path.write_text(
+        '{"sample_id": "s1", "regions": [{"order": 1, "text": "A"}]}\n'
+        '{"sample_id": "s1", "regions": [{"order": 1, "text": "B"}]}\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate sample_id"):
+        eo.load_predictions(dup_path)
+
+    # Tied pred order values are excluded rather than falsely counted as concordant
+    gt = eo.GroundTruthSample(
+        sample_id="tie_01",
+        image="images/tie.png",
+        image_sha256=None,
+        language="ja",
+        reading_direction="rtl_vertical",
+        difficulty_tags=("vertical_jp",),
+        blocks=(
+            eo.TextBlock(text="一番", order=1),
+            eo.TextBlock(text="二番", order=2),
+        ),
+    )
+    pred_tied = eo.PredictionSample(
+        sample_id="tie_01",
+        blocks=(
+            eo.TextBlock(text="一番", order=1),
+            eo.TextBlock(text="二番", order=1),
+        ),
+    )
+    rep = eo.evaluate([gt], {"tie_01": pred_tied})
+    assert rep.reading_order_evaluated_samples == 0
+    assert rep.reading_order_pairwise_accuracy_micro is None
+    assert rep.reading_order_kendall_tau_macro is None
+
+    # validate_dataset rejects unsupported enum values
+    bad_gt = tmp_path / "bad_gt.jsonl"
+    (tmp_path / "img.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    bad_gt.write_text(
+        json.dumps(
+            {
+                "sample_id": "bad_1",
+                "image_path": "img.png",
+                "language": "fr",
+                "reading_direction": "diagonal",
+                "difficulty_tags": ["not_a_real_tag"],
+                "license": "Proprietary",
+                "regions": [{"order": 1, "text": "Bonjour"}],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    errs = eo.validate_dataset(bad_gt, tmp_path)
+    assert any("unsupported language" in e for e in errs)
+    assert any("unsupported reading_direction" in e for e in errs)
+    assert any("unsupported license" in e for e in errs)
+    assert any("unknown difficulty_tags" in e for e in errs)
+
+
 def test_package_public_api_and_cli_module_roundtrip() -> None:
     import manga_ocr_bench as mob
     from manga_ocr_bench import cli
 
-    assert isinstance(mob.__version__, str) and mob.__version__ == "3.2.0"
+    assert isinstance(mob.__version__, str) and mob.__version__ == "3.2.1"
+    assert eo.__version__ == "3.2.1"
     assert mob.compute_cer("漫画翻訳", "漫画翻訳") == (0, 4, 0.0)
     repo_root = Path(__file__).resolve().parent.parent
     gt_path = repo_root / "dataset" / "ground_truth.jsonl"

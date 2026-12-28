@@ -37,6 +37,30 @@ SFX_ROLES: frozenset[str] = frozenset(
 
 _WHITESPACE_RE = re.compile(r"\s+")
 _PUNCT_CATEGORIES = frozenset({"Pc", "Pd", "Pe", "Pf", "Pi", "Po", "Ps"})
+ALLOWED_LANGUAGES: frozenset[str] = frozenset({"ja", "ko", "zh-tw", "en"})
+ALLOWED_READING_DIRECTIONS: frozenset[str] = frozenset(
+    {"rtl_vertical", "ltr_top_to_bottom", "rtl", "ltr"}
+)
+ALLOWED_DIFFICULTY_TAGS: frozenset[str] = frozenset(
+    {
+        "vertical_jp",
+        "screentone_overlap",
+        "borderless_sfx",
+        "handwritten_margin",
+        "brush_calligraphy",
+        "full_color_manhwa",
+        "furigana_ruby",
+        "overlapping_bubbles",
+        "cross_gutter_bleed",
+        "gradient_translucent_sfx",
+        "traditional_zh_manhua",
+        "traditional_zh_vertical",
+        "lowres_noisy_scan",
+        "western_comic_italic",
+        "curved_sfx",
+    }
+)
+ALLOWED_LICENSES: frozenset[str] = frozenset({"CC0-1.0"})
 
 
 @dataclass(frozen=True)
@@ -266,7 +290,7 @@ def load_ground_truth(path: Path) -> list[GroundTruthSample]:
 
 
 def load_predictions(path: Path) -> dict[str, PredictionSample]:
-    """Load predictions.jsonl keyed by sample_id."""
+    """Load predictions.jsonl keyed by sample_id (rejecting duplicate sample_id rows)."""
     preds: dict[str, PredictionSample] = {}
     with path.open("r", encoding="utf-8") as fh:
         for line_no, raw_line in enumerate(fh, start=1):
@@ -277,6 +301,8 @@ def load_predictions(path: Path) -> dict[str, PredictionSample]:
             sample_id = str(row.get("sample_id") or row.get("id") or "").strip()
             if not sample_id:
                 raise ValueError(f"{path}:{line_no}: missing sample_id")
+            if sample_id in preds:
+                raise ValueError(f"{path}:{line_no}: duplicate sample_id '{sample_id}'")
             raw_blocks = _extract_raw_blocks(row)
             blocks = tuple(
                 sorted(
@@ -289,7 +315,7 @@ def load_predictions(path: Path) -> dict[str, PredictionSample]:
 
 
 def validate_dataset(ground_truth_path: Path, dataset_root: Path | None = None) -> list[str]:
-    """Verify ground_truth.jsonl structural & image-file integrity. Returns list of error strings."""
+    """Verify ground_truth.jsonl structural, enum & image-file integrity. Returns list of error strings."""
     errors: list[str] = []
     root = dataset_root or ground_truth_path.parent
     try:
@@ -301,7 +327,25 @@ def validate_dataset(ground_truth_path: Path, dataset_root: Path | None = None) 
         errors.append("Dataset contains 0 samples.")
         return errors
 
+    raw_by_id: dict[str, dict[str, Any]] = {}
+    with ground_truth_path.open("r", encoding="utf-8") as fh:
+        for raw_line in fh:
+            line = raw_line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            sid = str(row.get("sample_id") or row.get("id") or "").strip()
+            if sid:
+                raw_by_id[sid] = row
+
     for s in samples:
+        if s.language not in ALLOWED_LANGUAGES:
+            errors.append(f"{s.sample_id}: unsupported language '{s.language}'")
+        if s.reading_direction not in ALLOWED_READING_DIRECTIONS:
+            errors.append(f"{s.sample_id}: unsupported reading_direction '{s.reading_direction}'")
+        raw_row = raw_by_id.get(s.sample_id, {})
+        if "license" in raw_row and raw_row["license"] not in ALLOWED_LICENSES:
+            errors.append(f"{s.sample_id}: unsupported license '{raw_row['license']}'")
         if not s.image:
             errors.append(f"{s.sample_id}: missing image path")
         else:
@@ -320,6 +364,10 @@ def validate_dataset(ground_truth_path: Path, dataset_root: Path | None = None) 
             errors.append(f"{s.sample_id}: contains 0 ground-truth text blocks")
         if not s.difficulty_tags:
             errors.append(f"{s.sample_id}: missing difficulty_tags")
+        else:
+            unknown_tags = [t for t in s.difficulty_tags if t not in ALLOWED_DIFFICULTY_TAGS]
+            if unknown_tags:
+                errors.append(f"{s.sample_id}: unknown difficulty_tags {unknown_tags}")
         non_empty_chars = sum(len(normalize_text(b.text)) for b in s.blocks)
         if non_empty_chars == 0:
             errors.append(f"{s.sample_id}: all blocks have empty normalized text")
@@ -386,8 +434,15 @@ def match_blocks_greedy(
 
 def compute_reading_order_metrics(
     matches: list[tuple[int, int, int, int, float]],
+    *,
+    gt_orders: tuple[int, ...] | list[int] | None = None,
+    pred_orders: tuple[int, ...] | list[int] | None = None,
 ) -> tuple[int, float | None, float | None]:
-    """Compute (num_pairs, pairwise_accuracy, kendall_tau) over matched (gt_idx, pred_idx)."""
+    """Compute (num_pairs, pairwise_accuracy, kendall_tau) over matched (gt_idx, pred_idx).
+
+    Tied order values (go_i == go_j or po_i == po_j) are excluded from concordant/discordant
+    counts rather than counted as concordant.
+    """
     n = len(matches)
     if n < 2:
         return 0, None, None
@@ -395,14 +450,18 @@ def compute_reading_order_metrics(
     discordant = 0
     for i in range(n):
         gi, pi = matches[i][0], matches[i][1]
+        go_i = gt_orders[gi] if gt_orders is not None else gi
+        po_i = pred_orders[pi] if pred_orders is not None else pi
         for j in range(i + 1, n):
             gj, pj = matches[j][0], matches[j][1]
-            # matches are sorted strictly ascending by gt_idx (gi < gj)
-            if gi < gj:
-                if pi < pj:
-                    concordant += 1
-                else:
-                    discordant += 1
+            go_j = gt_orders[gj] if gt_orders is not None else gj
+            po_j = pred_orders[pj] if pred_orders is not None else pj
+            if go_i == go_j or po_i == po_j:
+                continue
+            if (go_i < go_j and po_i < po_j) or (go_i > go_j and po_i > po_j):
+                concordant += 1
+            else:
+                discordant += 1
     total_pairs = concordant + discordant
     if total_pairs == 0:
         return 0, None, None
@@ -483,7 +542,11 @@ def evaluate(
             strip_punctuation=strip_punctuation,
             match_cer_threshold=match_cer_threshold,
         )
-        ro_pairs, ro_acc, ro_tau = compute_reading_order_metrics(matches)
+        ro_pairs, ro_acc, ro_tau = compute_reading_order_metrics(
+            matches,
+            gt_orders=[b.order for b in gt.blocks],
+            pred_orders=[b.order for b in pred_blocks],
+        )
         if ro_pairs > 0 and ro_acc is not None and ro_tau is not None:
             total_ro_pairs += ro_pairs
             total_ro_concordant += round(ro_acc * ro_pairs)
@@ -656,8 +719,9 @@ def format_markdown_report(report: EvaluationReport) -> str:
         f"| Macro CER (mean per page) | {_fmt(report.macro_cer, pct=True)} |",
         f"| Reading-Order Pairwise Accuracy | {_fmt(report.reading_order_pairwise_accuracy_micro, pct=True)} ({report.reading_order_evaluated_samples} pages) |",
         f"| Reading-Order Kendall's τ | {_fmt(report.reading_order_kendall_tau_macro)} |",
-        f"| Out-of-Bubble / SFX Recall | {_fmt(report.sfx_recall, pct=True)} ({report.sfx_matched_gt} / {report.sfx_total_gt}) |",
-        f"| Out-of-Bubble / SFX Precision | {_fmt(report.sfx_precision, pct=True)} |",
+        f"| Out-of-Bubble / SFX Text-Recovery Recall | {_fmt(report.sfx_recall, pct=True)} ({report.sfx_matched_gt} / {report.sfx_total_gt}) |",
+        f"| Out-of-Bubble / SFX Type Classification Recall | {_fmt(report.sfx_type_recall, pct=True)}{f' ({report.sfx_tagged_matched_gt} / {report.sfx_total_gt})' if report.sfx_type_recall is not None else ''} |",
+        f"| Out-of-Bubble / SFX Precision | {_fmt(report.sfx_precision, pct=True)}{f' ({report.sfx_tagged_matched_gt} / {report.sfx_total_pred})' if report.sfx_precision is not None else ''} |",
         f"| Matched SFX Micro CER | {_fmt(report.sfx_micro_cer, pct=True)} |",
         "",
         "## Breakdown by Difficulty Tag",
