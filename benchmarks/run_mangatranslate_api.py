@@ -72,7 +72,7 @@ def http_json(
     headers = {
         "Accept": "application/json",
         "Authorization": f"Bearer {token}",
-        "User-Agent": "Manga-OCR-Bench/3.2.1",
+        "User-Agent": "Manga-OCR-Bench/3.3.0",
     }
     data: bytes | None = None
     if body is not None:

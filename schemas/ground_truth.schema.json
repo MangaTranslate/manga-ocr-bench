@@ -29,7 +29,7 @@
     "height": { "type": "integer", "minimum": 1 },
     "language": { "type": "string", "enum": ["ja", "ko", "zh-TW", "en"] },
     "reading_direction": { "type": "string", "enum": ["rtl_vertical", "ltr_top_to_bottom", "rtl", "ltr"] },
-    "generation_method": { "type": "string", "enum": ["ai_illustrated_plate", "programmatic_stress_plate"] },
+    "generation_method": { "type": "string", "enum": ["ai_illustrated_plate", "programmatic_stress_plate", "public_domain_scan"] },
     "page_layout": { "type": "string" },
     "difficulty_tier": { "type": "string" },
     "difficulty_tags": {
@@ -56,7 +56,7 @@
         ]
       }
     },
-    "license": { "type": "string", "const": "CC0-1.0" },
+    "license": { "type": "string", "enum": ["CC0-1.0", "Public Domain (PD-US-not-renewed)"] },
     "copyright_status": { "type": "string" },
     "pii_free": { "type": "boolean", "const": true },
     "notes": { "type": "string" },
@@ -72,10 +72,48 @@
           "region_id": { "type": "string" },
           "order": { "type": "integer", "minimum": 1 },
           "panel": { "type": "integer", "minimum": 1 },
-          "kind": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "speech_bubble",
+              "narration_box",
+              "borderless_narration",
+              "sfx",
+              "brush_sfx_title",
+              "handwritten_margin",
+              "handwritten_note",
+              "story_title",
+              "running_header",
+              "credit_byline"
+            ]
+          },
           "is_sfx": { "type": "boolean" },
           "orientation": { "type": "string" },
-          "tags": { "type": "array", "items": { "type": "string" } },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vertical_jp",
+                "screentone_overlap",
+                "borderless_sfx",
+                "handwritten_margin",
+                "brush_calligraphy",
+                "full_color_manhwa",
+                "furigana_ruby",
+                "overlapping_bubbles",
+                "cross_gutter_bleed",
+                "gradient_translucent_sfx",
+                "traditional_zh_manhua",
+                "traditional_zh_vertical",
+                "lowres_noisy_scan",
+                "western_comic_italic",
+                "curved_sfx",
+                "curved_title",
+                "story_title"
+              ]
+            }
+          },
           "text": { "type": "string", "minLength": 1 }
         }
       }

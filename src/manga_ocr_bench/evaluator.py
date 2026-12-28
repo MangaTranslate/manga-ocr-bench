@@ -60,7 +60,7 @@ ALLOWED_DIFFICULTY_TAGS: frozenset[str] = frozenset(
         "curved_sfx",
     }
 )
-ALLOWED_LICENSES: frozenset[str] = frozenset({"CC0-1.0"})
+ALLOWED_LICENSES: frozenset[str] = frozenset({"CC0-1.0", "Public Domain (PD-US-not-renewed)"})
 
 
 @dataclass(frozen=True)

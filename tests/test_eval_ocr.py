@@ -200,7 +200,7 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert demo_rep.sfx_precision is None
     assert demo_rep.sfx_micro_cer is None
 
-    # Measured 4-engine prediction JSONLs re-score deterministically
+    # Measured 6-engine core + 4-engine PD scanned prediction JSONLs re-score deterministically
     mt_path = repo_root / "benchmarks" / "predictions" / "mangatranslate_api_v3.jsonl"
     rapid_path = repo_root / "benchmarks" / "predictions" / "rapidocr_onnxruntime.jsonl"
     easy_path = repo_root / "benchmarks" / "predictions" / "easyocr.jsonl"
@@ -218,7 +218,7 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert mt_rep.reading_order_pairwise_accuracy_micro == pytest.approx(0.995327, abs=1e-5)
 
     prov = json.loads((repo_root / "dataset" / "provenance.json").read_text(encoding="utf-8"))
-    assert prov["version"] == "3.2.1"
+    assert prov["version"] == "3.3.0"
     assert prov["dataset_license"] == "CC0-1.0"
     assert prov["code_license"] == "MIT"
     assert prov["sample_count"] == 24
@@ -289,24 +289,89 @@ def test_bundled_dataset_integrity_and_reproducible_metrics() -> None:
     assert mt_rep.sfx_type_recall == pytest.approx(0.75)
     assert mt_rep.sfx_precision == pytest.approx(0.84)
 
+    # v3.3.0 Colab GPU SOTA baselines (Qwen2.5-VL-7B-Instruct 24/24 + CTD+manga-ocr JA-10)
+    qwen_path = repo_root / "benchmarks" / "predictions" / "qwen25_vl_7b.jsonl"
+    ctd_path = repo_root / "benchmarks" / "predictions" / "ctd_manga_ocr_ja.jsonl"
+    assert qwen_path.exists() and ctd_path.exists()
+
+    qwen_rep = eo.evaluate(gt, eo.load_predictions(qwen_path))
+    assert qwen_rep.evaluated_samples == 24
+    assert qwen_rep.total_ref_chars == 1280
+    assert qwen_rep.total_edit_distance == 179
+    assert qwen_rep.micro_cer == pytest.approx(round(179 / 1280, 6))
+    assert qwen_rep.sfx_matched_gt == 26
+    assert qwen_rep.sfx_tagged_matched_gt == 25
+    assert qwen_rep.sfx_total_pred == 26
+    assert qwen_rep.by_language["ko"]["micro_cer"] == pytest.approx(round(3 / 222, 6))
+
+    ctd_rep = eo.evaluate(gt, eo.load_predictions(ctd_path), evaluated_only=True)
+    assert ctd_rep.dataset_samples == 10
+    assert ctd_rep.evaluated_samples == 10
+    assert ctd_rep.total_ref_chars == 445
+    assert ctd_rep.total_edit_distance == 64
+    assert ctd_rep.micro_cer == pytest.approx(round(64 / 445, 6))
+    assert ctd_rep.sfx_matched_gt == 2
+
+    # v3.3.0 Public-Domain Golden Age Scanned Comic Supplement (6 pages, 57 regions, 2,979 stripped chars)
+    pd_gt_path = repo_root / "dataset" / "pd_scanned_supplement" / "ground_truth_pd_scanned.jsonl"
+    assert eo.validate_dataset(pd_gt_path, pd_gt_path.parent) == []
+    pd_gt = eo.load_ground_truth(pd_gt_path)
+    assert len(pd_gt) == 6
+    pd_pred_dir = repo_root / "benchmarks" / "predictions" / "pd_scanned"
+    for fname, expected_edits in (
+        ("qwen25_vl_7b_pd.jsonl", 248),
+        ("mangatranslate_api_v3_pd.jsonl", 388),
+        ("rapidocr_onnxruntime_pd.jsonl", 663),
+        ("easyocr_pd.jsonl", 1619),
+    ):
+        rep = eo.evaluate(pd_gt, eo.load_predictions(pd_pred_dir / fname))
+        assert rep.evaluated_samples == 6
+        assert rep.total_ref_chars == 2979
+        assert rep.total_edit_distance == expected_edits
+
 
 def test_all_prediction_files_conform_to_predictions_schema() -> None:
     repo_root = Path(__file__).resolve().parent.parent
     schema = json.loads((repo_root / "schemas" / "predictions.schema.json").read_text(encoding="utf-8"))
+    gt_schema = json.loads((repo_root / "schemas" / "ground_truth.schema.json").read_text(encoding="utf-8"))
     assert "oneOf" in schema
     assert {"required": ["regions"]} in schema["oneOf"]
     assert {"required": ["blocks"]} in schema["oneOf"]
 
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError:
+        Draft202012Validator = None  # type: ignore[assignment]
+
+    if Draft202012Validator is not None:
+        gt_val = Draft202012Validator(gt_schema)
+        for gt_file in (
+            repo_root / "dataset" / "ground_truth.jsonl",
+            repo_root / "dataset" / "pd_scanned_supplement" / "ground_truth_pd_scanned.jsonl",
+        ):
+            for line in gt_file.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    gt_val.validate(json.loads(line))
+
+    pred_val = Draft202012Validator(schema) if Draft202012Validator is not None else None
     pred_files = [
         repo_root / "benchmarks" / "predictions" / "mangatranslate_api_v3.jsonl",
+        repo_root / "benchmarks" / "predictions" / "qwen25_vl_7b.jsonl",
         repo_root / "benchmarks" / "predictions" / "easyocr.jsonl",
         repo_root / "benchmarks" / "predictions" / "rapidocr_onnxruntime.jsonl",
+        repo_root / "benchmarks" / "predictions" / "ctd_manga_ocr_ja.jsonl",
         repo_root / "benchmarks" / "predictions" / "rapidocr_det_manga_ocr_ja.jsonl",
+        repo_root / "benchmarks" / "predictions" / "pd_scanned" / "mangatranslate_api_v3_pd.jsonl",
+        repo_root / "benchmarks" / "predictions" / "pd_scanned" / "qwen25_vl_7b_pd.jsonl",
+        repo_root / "benchmarks" / "predictions" / "pd_scanned" / "easyocr_pd.jsonl",
+        repo_root / "benchmarks" / "predictions" / "pd_scanned" / "rapidocr_onnxruntime_pd.jsonl",
     ]
     for pf in pred_files:
         rows = [json.loads(line) for line in pf.read_text(encoding="utf-8").splitlines() if line.strip()]
         assert rows, f"{pf.name} is empty"
         for row in rows:
+            if pred_val is not None:
+                pred_val.validate(row)
             assert isinstance(row.get("sample_id"), str) and row["sample_id"]
             has_regions = "regions" in row
             has_blocks = "blocks" in row
@@ -498,8 +563,8 @@ def test_package_public_api_and_cli_module_roundtrip() -> None:
     import manga_ocr_bench as mob
     from manga_ocr_bench import cli
 
-    assert isinstance(mob.__version__, str) and mob.__version__ == "3.2.1"
-    assert eo.__version__ == "3.2.1"
+    assert isinstance(mob.__version__, str) and mob.__version__ == "3.3.0"
+    assert eo.__version__ == "3.3.0"
     assert mob.compute_cer("漫画翻訳", "漫画翻訳") == (0, 4, 0.0)
     repo_root = Path(__file__).resolve().parent.parent
     gt_path = repo_root / "dataset" / "ground_truth.jsonl"

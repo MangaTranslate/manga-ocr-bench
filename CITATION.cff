@@ -6,7 +6,7 @@ authors:
   - name: "MangaTranslate.com Engineering (Ficory LLC)"
     email: "hello@mangatranslate.com"
     website: "https://www.mangatranslate.com/"
-version: "3.2.1"
+version: "3.3.0"
 date-released: "2026-12-28"
 license:
   - CC0-1.0
@@ -20,7 +20,7 @@ abstract: >-
   NFKC-normalized reference characters; 28 out-of-bubble SFX regions) paired
   with a zero-dependency MIT Python CLI evaluating Character Error Rate (CER),
   reading-order pairwise accuracy & Kendall's tau with explicit matched-page
-  denominators, and SFX recall, alongside reproducible 4-engine baselines
+  denominators, and SFX recall, alongside reproducible 6-engine baselines and a 6-page Public-Domain Golden Age scanned comic supplement
   (MangaTranslate Production API v3, EasyOCR, RapidOCR ONNX on its 19
   dictionary-supported non-Korean plates, and RapidOCR + manga-ocr on JA-10).
 keywords:

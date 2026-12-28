@@ -26,7 +26,7 @@ from manga_ocr_bench.evaluator import (
     validate_dataset,
 )
 
-__version__ = "3.2.1"
+__version__ = "3.3.0"
 
 __all__ = [
     "__version__",

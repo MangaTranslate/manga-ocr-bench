@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reproducible runner for OCR baselines on Manga-OCR-Bench v3.2.1 (24 single-page plates).
+Reproducible runner for OCR baselines on Manga-OCR-Bench v3.3.0 (24 single-page plates).
 
 Evaluates 3 public open-source CPU pipelines directly from PyPI packages:
   1. rapidocr_onnxruntime (PP-OCRv4 ONNX CPU, ch_PP-OCRv4 dictionary: evaluated
@@ -640,8 +640,8 @@ def main(argv: list[str] | None = None) -> None:
     out_json.write_text(
         json.dumps(
             {
-                "schema_version": "3.2.1",
-                "benchmark": f"Manga-OCR-Bench v3.2.1 ({n_all} plates, {total_regions} regions, {total_sfx} SFX)",
+                "schema_version": "3.3.0",
+                "benchmark": f"Manga-OCR-Bench v3.3.0 ({n_all} plates, {total_regions} regions, {total_sfx} SFX)",
                 "environment": env_meta,
                 "baselines": baselines,
             },
@@ -662,7 +662,7 @@ def main(argv: list[str] | None = None) -> None:
     rapid_m = by_id["rapidocr_onnxruntime"]["metrics_supported"]
 
     lines = [
-        f"# OCR Benchmark Results on Manga-OCR-Bench v3.2.1 ({n_all} Single-Page Plates)",
+        f"# OCR Benchmark Results on Manga-OCR-Bench v3.3.0 ({n_all} Single-Page Plates)",
         "",
         (
             f"All numbers below were **directly executed** on the {n_all} copyright-free (`CC0-1.0`) single-page plates "
