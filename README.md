@@ -2,6 +2,7 @@
 
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Dataset License: CC0-1.0](https://img.shields.io/badge/Dataset%20License-CC0--1.0-green.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
+[![PyPI](https://img.shields.io/pypi/v/manga-ocr-bench.svg)](https://pypi.org/project/manga-ocr-bench/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25723340.svg)](https://doi.org/10.5281/zenodo.25723340)
 [![Preprint DOI](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25724001-blue.svg)](https://doi.org/10.5281/zenodo.25724001)
 [![CI](https://github.com/MangaTranslate/manga-ocr-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/MangaTranslate/manga-ocr-bench/actions/workflows/ci.yml)
@@ -141,11 +142,12 @@ To keep benchmark interpretation scientifically honest, please note the followin
 
 ## Installation & Quick Start
 
-Install the zero-dependency Python package directly from source (PEP 621 / `pyproject.toml`, Python ≥ 3.10):
+Install the zero-dependency Python package from [PyPI (`manga-ocr-bench`)](https://pypi.org/project/manga-ocr-bench/) or directly from source (PEP 621 / `pyproject.toml`, Python ≥ 3.10):
 
 ```bash
+pip install manga-ocr-bench
+# Or install directly from GitHub / a local clone:
 pip install "git+https://github.com/MangaTranslate/manga-ocr-bench.git"
-# Or from a local clone:
 pip install -e .
 ```
 
