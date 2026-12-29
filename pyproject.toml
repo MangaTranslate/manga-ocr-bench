@@ -48,6 +48,8 @@ dependencies = []
 Homepage = "https://www.mangatranslate.com/"
 Repository = "https://github.com/MangaTranslate/manga-ocr-bench"
 Dataset = "https://huggingface.co/datasets/MangaTranslate/manga-ocr-bench"
+DOI = "https://doi.org/10.5281/zenodo.25723340"
+Preprint = "https://doi.org/10.5281/zenodo.25724001"
 Documentation = "https://www.mangatranslate.com/developers/mcp/"
 Issues = "https://github.com/MangaTranslate/manga-ocr-bench/issues"
 
