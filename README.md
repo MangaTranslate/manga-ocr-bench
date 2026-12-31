@@ -235,6 +235,7 @@ manga-ocr-bench/
 If you use **Manga-OCR-Bench** in academic work, evaluation reports, or OCR pipeline benchmarks, please cite it using its permanent Zenodo DOI (aligned with [`CITATION.cff`](CITATION.cff)):
 
 - **Dataset DOI (v3.3.0)**: [`10.5281/zenodo.25723340`](https://doi.org/10.5281/zenodo.25723340) (Concept DOI — all versions: [`10.5281/zenodo.25723339`](https://doi.org/10.5281/zenodo.25723339))
+- **Companion Preprint (*ComicTrans-Open* · Preprints.org Crossref DOI)**: [`10.20944/preprints202612.3312.v1`](https://doi.org/10.20944/preprints202612.3312.v1) ([Preprints.org Manuscript](https://www.preprints.org/manuscript/202612.3312/v1))
 - **Companion Preprint (*ComicTrans-Open* v1.0.0)**: [`10.5281/zenodo.25724001`](https://doi.org/10.5281/zenodo.25724001) (Concept DOI: [`10.5281/zenodo.25724000`](https://doi.org/10.5281/zenodo.25724000))
 - **Companion Evaluation Toolkit (`comic-loc-eval` v0.1.0)**: [`10.5281/zenodo.25723376`](https://doi.org/10.5281/zenodo.25723376) (Concept DOI: [`10.5281/zenodo.25723375`](https://doi.org/10.5281/zenodo.25723375))
 - **Lead Author**: Ethan Lin ([ORCID `0009-0006-2028-2289`](https://orcid.org/0009-0006-2028-2289)), Ficory LLC (MangaTranslate.com Engineering)

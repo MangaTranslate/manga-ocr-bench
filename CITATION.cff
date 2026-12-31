@@ -52,6 +52,9 @@ identifiers:
     value: "10.5281/zenodo.25723339"
     description: "Zenodo Concept DOI (resolves to all versions of Manga-OCR-Bench)"
   - type: doi
+    value: "10.20944/preprints202612.3312.v1"
+    description: "Companion Preprint (Preprints.org Crossref DOI): ComicTrans-Open v1"
+  - type: doi
     value: "10.5281/zenodo.25724001"
     description: "Companion Preprint: ComicTrans-Open v1.0.0"
   - type: doi
